@@ -127,6 +127,7 @@ Object.assign(CARS,{f1:{n:'F1',p:180,era:'b16',s16:['...r...','rrrrrrr','..###..
 Object.assign(SHIPS,{kartal:{n:'Kartal',p:180,era:'b16',s16:['...y...','..#w#..','##y#y##','#######','.o.o.o.']}});
 Object.assign(BIRDS,{baykus:{n:'Baykuş',p:150,era:'b16',f16:[['d#.#d','#wyw#','.###o','.y.y.'],['d#.#d','#wyw#','.###o','y...y']]}});
 Object.assign(HEROES,{sovalye:{n:'Şövalye',p:200,era:'b16',s16:['.www.','#y#y#','#ggg#','#r#r#','.d.d.']}});
+const CARR16=[...S16.CARS.klasik].reverse();
 for(const set of[BALLS,CARS,SHIPS,HEROES])for(const v of Object.values(set))if(!v.s)v.s=mono(v.s16);
 for(const v of Object.values(BIRDS))if(!v.f)v.f=v.f16.map(mono);
 const RL={w:1,b:2,r:3,y:4,d:5,o:6,g:7};
@@ -270,6 +271,88 @@ const treeArt=E=>pix(`tree|${E[5]}`,30,50,(x,y)=>{const gx=x-1+.5,gy=y-1+.5;if(g
  for(let k=0;k<3;k++){const ty=4+k*11,hw=(gy-ty)*.55+2;if(gy>=ty&&gy<ty+16&&Math.abs(gx-14)<hw)return[mix2('#2f8f3a',E[7],.3),.3-(gx-14)/10]}return null});
 const mtnArt=(key,col,h,seed)=>pix(`mtn|${key}|${col}`,HW,h,(x,y)=>{const top=h*(.25+.35*(Math.sin((x+seed)/37)*.5+.5)+.2*(Math.sin((x+seed)/13)*.5+.5));if(y<top)return null;return[col,(y-top)<4?.4:-.2-y/h*.4]},null);
 function drawTiled(c,off,y){const w=c.width;let x=-(((off%w)+w)%w);for(;x<HW;x+=w)hx.drawImage(c,Math.round(x),y)}
+/* ================= scene graph: a game says WHAT is on screen, each era decides HOW to draw it =================
+   obj: {k:kind, x,y: low-res top-left, s: low-res sprite (identity of the thing), r: role, c?: base colour override, sh?: drop shadow}
+   The low-res sprite is the canonical shape: hi-res art is grown from it (up4), so every era keeps the same silhouette. */
+const ART32={},BG32={};
+/* EPX / Scale2x on a role grid */
+function epx(g,w,h){const o=new Uint8Array(w*h*4),at=(x,y)=>x<0||y<0||x>=w||y>=h?0:g[y*w+x],W2=w*2;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const P=at(x,y),A=at(x,y-1),B=at(x+1,y),C=at(x-1,y),D=at(x,y+1);
+  o[(2*y)*W2+2*x]=C===A&&C!==D&&A!==B?A:P;o[(2*y)*W2+2*x+1]=A===B&&A!==C&&B!==D?B:P;
+  o[(2*y+1)*W2+2*x]=D===C&&D!==B&&C!==A?C:P;o[(2*y+1)*W2+2*x+1]=B===D&&B!==A&&D!==C?D:P}return o}
+const dbl=(g,w,h)=>{const o=new Uint8Array(w*h*4);for(let y=0;y<h*2;y++)for(let x=0;x<w*2;x++)o[y*w*2+x]=g[(y>>1)*w+(x>>1)];return o};
+const EYE=9,FIXC={s:['#ffcf9e',10],k:['#2a2333',11],h:['#5a3a22',12]},FIXN={10:'#ffcf9e',11:'#2a2333',12:'#5a3a22'};
+/* role grid of a low-res sprite; small enclosed holes become eyes/details instead of see-through holes */
+function roleGrid(s,base){const h=s.length,w=Math.max(...s.map(r=>r.length)),g=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const ch=s[y][x]||'.';g[y*w+x]=ch==='.'?0:ch==='#'?base:RL[ch]||(FIXC[ch]&&FIXC[ch][1])||base}
+ const out=new Uint8Array(w*h),st=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++)if((x===0||y===0||x===w-1||y===h-1)&&!g[y*w+x]){out[y*w+x]=1;st.push(x,y)}
+ while(st.length){const y=st.pop(),x=st.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;const i=ny*w+nx;if(!g[i]&&!out[i]){out[i]=1;st.push(nx,ny)}}}
+ const seen=new Uint8Array(w*h);for(let i=0;i<w*h;i++){if(g[i]||out[i]||seen[i])continue;const reg=[i];seen[i]=1;for(let k=0;k<reg.length;k++){const j=reg[k],x=j%w,y=j/w|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*w+nx;if(nx>=0&&ny>=0&&nx<w&&ny<h&&!g[n]&&!out[n]&&!seen[n]){seen[n]=1;reg.push(n)}}}
+  if(reg.length<=4)for(const j of reg)g[j]=EYE}
+ return{g,w,h}}
+/* grow a low-res sprite 4x: EPX twice (rounded diagonals), then a bevel lit from the top-left, eyes with a glint, dark outline */
+function up4(s,base,E,c,crisp){const key=`up|${s.join('/')}|${base}|${crisp?1:0}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
+ const{g,w,h}=roleGrid(s,base),G=crisp?dbl(epx(g,w,h),w*2,h*2):epx(epx(g,w,h),w*2,h*2),gw=w*4,gh=h*4,R=Math.min(4,Math.max(2,Math.min(gw,gh)/5)),at=(x,y)=>x<0||y<0||x>=gw||y>=gh?0:G[y*gw+x];
+ const d=new Float32Array(gw*gh).fill(99);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){if(!at(x,y)){d[y*gw+x]=0;continue}let m=99;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){if(!at(x+i,y+j)||(at(x+i,y+j)===EYE&&at(x,y)!==EYE)){const q=Math.hypot(i,j)-.5;if(q<m)m=q}}d[y*gw+x]=m}
+ const H_=(x,y)=>{if(x<0||y<0||x>=gw||y>=gh)return 0;const v=Math.min(d[y*gw+x],R)/R;return 1-(1-v)*(1-v)};
+ const col=k=>k===base&&c?c:FIXN[k]||E[k]||E[1];
+ const cv_=pix(key,gw+2,gh+2,(x,y)=>{const gx=x-1,gy=y-1,k=at(gx,gy);if(!k)return null;
+  if(k===EYE){const ex=gx&3,ey=gy&3;return ex===1&&ey===1&&at(gx-1,gy-1)===EYE?['#ffffff',.3]:['#1a1424',0]}
+  const nx=H_(gx+1,gy)-H_(gx-1,gy),ny=H_(gx,gy+1)-H_(gx,gy-1),crease=at(gx,gy+1)&&at(gx,gy+1)!==k&&at(gx,gy+1)!==EYE?-.35:0;
+  return[col(k),(nx*.6+ny*.8)*1.5+.15-gy/gh*.45+crease]});
+ SPC.set(key,cv_);return cv_}
+const shadeOf=c=>{const k=c;if(k._sh)return k._sh;const[s,g]=mkc(c.width,c.height);g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);k._sh=s;return s};
+function art32(o,E){if(!o.s)return;const c=up4(o.s,o.r||1,E,o.c,o.cr);if(o.sh){hx.globalAlpha=.3;put(shadeOf(c),o.x,o.y,3,4);hx.globalAlpha=1}put(c,o.x,o.y)}
+function drawScene32(sc){hiDrawn=true;const E=P32();(BG32[sc.bg]||bg32)(sc,E);for(const o of sc.objs)(ART32[o.k]||art32)(o,E,sc);hudBar32();if(sc.hud)sc.hud()}
+/* continuity check: shrink what an era drew for each object back to the low-res grid and compare with its sprite (IoU) */
+function contCheck(sc){const E=P32(),res={};for(const o of sc.objs){if(!o.s)continue;hx.clearRect(0,0,HW,HH);(ART32[o.k]||art32)(o,E,sc);
+  const rg=roleGrid(o.s,1),w=rg.w,h=rg.h,X=Math.round(o.x*Z),Y=Math.round(o.y*Z);if(X<0||Y<0||X+w*Z>HW||Y+h*Z>HH)continue;const d=hx.getImageData(X,Y,w*Z,h*Z).data;let I=0,U=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let n=0;for(let j=0;j<Z;j++)for(let i=0;i<Z;i++)if(d[((y*Z+j)*w*Z+x*Z+i)*4+3]>128)n++;const a=n>=Z*Z/2,b=rg.g[y*w+x]>0;if(a&&b)I++;if(a||b)U++}
+  const v=U?I/U:1;res[o.k]=Math.min(res[o.k]??1,v)}return res}
+/* ---- 32-bit looks for the scene kinds (shared by games) ---- */
+ART32.coin=(o,E,sc)=>put(coinArt((sc.t>>1)%16,E[4]),o.x,o.y);
+ART32.plat=(o,E)=>put(platArt(o.pk,o.w,E),o.x,o.y);
+ART32.spring=(o,E)=>put(springArt(E[4]),o.x,o.y);
+ART32.ball=(o,E)=>{const b=ballArt(S.ball,E[2]),st=Math.max(-.22,Math.min(.25,-o.vy*.045)),sy=1+st,sx=1-st*.7,cx=(o.x+2.5)*Z,cy=(o.y+2.5)*Z;if(cx<-30||cx>HW+30)return;
+ hx.save();hx.translate(Math.round(cx),Math.round(cy));hx.rotate(o.rot);hx.scale(sx,sy);hx.drawImage(b,-b.width/2,-b.height/2);hx.restore()};
+ART32.ship=(o,E,sc)=>{put(shipArt(S.ship,E),o.x,o.y);for(const fx of[10,18]){const fl=6+((sc.t*7+fx)%7);hx.fillStyle=E[6];hx.fillRect(Math.round(o.x*Z)+fx,o.y*Z+20,4,fl);hx.fillStyle='#fff6c0';hx.fillRect(Math.round(o.x*Z)+fx+1,o.y*Z+20,2,fl*.6)}};
+ART32.bul=(o,E)=>{hx.fillStyle='#fff';hx.shadowColor=E[6];hx.shadowBlur=10;hx.fillRect(Math.round(o.x*Z),Math.round(o.y*Z),3,12);hx.shadowBlur=0};
+ART32.eb=(o,E)=>{hx.shadowColor=E[3];hx.shadowBlur=10;hx.fillStyle=mix2(E[3],'#ffffff',.5);hx.fillRect(Math.round(o.x*Z)-2,Math.round(o.y*Z)-2,6,6);hx.shadowBlur=0};
+ART32.boom=(o,E)=>{const k=10-o.t,cx=o.x*Z,cy=o.y*Z;hx.globalAlpha=o.t/10;hx.strokeStyle=E[4];hx.lineWidth=3;hx.beginPath();hx.arc(cx,cy,k*5,0,7);hx.stroke();
+ for(let a=0;a<10;a++){const an=a*.628+o.x,d=k*4+((a*7)%5);hx.fillStyle=a%2?E[6]:E[4];hx.fillRect(Math.round(cx+Math.cos(an)*d),Math.round(cy+Math.sin(an)*d),4,4)}hx.globalAlpha=1};
+ART32.squash=(o,E)=>{const c=up4(o.sp,o.r,E);hx.drawImage(c,Math.round(o.x*Z)-1,Math.round((o.y+3)*Z),c.width,8)};
+ART32.ground=(o,E)=>{const sx_=Math.round(o.x*Z),w=o.w*Z,gy=o.y*Z;if(sx_>HW||sx_+w<0)return;const grass=mix2(E[5],'#3fae49',.65);
+ hx.fillStyle=E[5];hx.fillRect(sx_,gy,w,HH-gy);hx.fillStyle=mix2(E[5],'#000000',.2);for(let yy=gy+10;yy<HH;yy+=8)for(let xx=0;xx<w;xx+=8)if(hs(Math.floor((o.wx*Z+xx)/8),yy>>3)>.75)hx.fillRect(sx_+xx+2,yy,4,4);
+ hx.fillStyle=grass;hx.fillRect(sx_,gy-2,w,8);hx.fillStyle=mix2(grass,'#ffffff',.3);hx.fillRect(sx_,gy-2,w,2);hx.fillStyle=mix2(grass,'#000000',.3);for(let xx=0;xx<w;xx+=6)hx.fillRect(sx_+xx,gy+6,3,2+(hs(o.wx+xx,1)>.5?2:0))};
+ART32.ledge=(o,E)=>{const sx_=Math.round(o.x*Z),w=o.w*Z;if(sx_>HW||sx_+w<0)return;put(platArt('n',o.w,E),o.x,o.y);hx.fillStyle=mix2(E[5],'#000000',.35);hx.fillRect(sx_+6,o.y*Z+9,3,10);hx.fillRect(sx_+w-9,o.y*Z+9,3,10)};
+/* ---- backdrops ---- */
+BG32.sky=(sc,E)=>{const C=sc.cam,alt=Math.min(1,-C/4000),g=hx.createLinearGradient(0,0,0,HH);
+ g.addColorStop(0,mix2(E.bg,'#000010',alt*.7));g.addColorStop(1,mix2(E.bg2||E.bg,'#101030',alt*.5));hx.fillStyle=g;hx.fillRect(0,0,HW,HH);
+ if(alt>.3){hx.fillStyle='#fff';for(let i=0;i<40;i++){hx.globalAlpha=(alt-.3)*((i*37)%10)/10;hx.fillRect((i*53)%HW,((i*97-C*Z*.05)%HH+HH)%HH,2,2)}hx.globalAlpha=1}
+ const cl=cloudArt();for(let i=0;i<7;i++){const yy=((i*91-C*Z*.35)%(HH+60)+HH+60)%(HH+60)-30;hx.drawImage(cl,(i*67+Math.sin(sc.t/90+i)*10)%(HW+40)-40,yy)}};
+const SP3={s:Array.from({length:90},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()})),neb:null};
+BG32.space=(sc,E)=>{hx.fillStyle=mix2(E.bg,'#000000',.55);hx.fillRect(0,0,HW,HH);
+ if(!SP3.neb||SP3.neb.k!==E[3]){const[c,g]=mkc(HW,HH*2);for(let i=0;i<14;i++){const x=(i*71)%HW,y=(i*137)%(HH*2),rr=60+(i*29)%90,gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,(i%2?E[5]:E[3])+'55');gr.addColorStop(1,'#00000000');g.fillStyle=gr;g.fillRect(0,0,HW,HH*2)}SP3.neb=c;c.k=E[3]}
+ const ny=(sc.t*.4)%(HH*2);hx.drawImage(SP3.neb,0,ny-HH*2);hx.drawImage(SP3.neb,0,ny);
+ const pl=pix(`planet|${E[7]}`,90,90,(x,y)=>{const l=sph(x-45,y-45,44);if(l==null)return null;return[Math.floor((y+Math.sin(x/9)*3)/9)%2?E[7]:mix2(E[7],E[5],.5),l*1.4-.3]},null);hx.drawImage(pl,150,((sc.t*.3)%(HH+300))-150);
+ const warp=Math.min(1,.2+sc.score/1500);for(const s of SP3.s){s.z-=.004+.012*warp;if(s.z<=.03){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1}const px_=128+s.x/s.z*70,py_=180+s.y/s.z*120,sz=Math.max(1,Math.round((1-s.z)*4));if(px_<0||px_>HW||py_<0||py_>HH)continue;hx.globalAlpha=Math.min(1,(1-s.z)*1.4);hx.fillStyle=s.z<.3?'#ffffff':'#bcd4ff';hx.fillRect(Math.round(px_),Math.round(py_),sz,sz*(warp>.6?3:1))}hx.globalAlpha=1};
+/* top-down road, same layout as the LCD road: verges, kerbs at x=11 and x=52, lane dashes at x=25 and x=38 */
+BG32.road=(sc,E)=>{const T=32*Z,key=`road|${E[3]}|${E[5]}|${E[7]}`;let tile=SPC.get(key);
+ if(!tile){const[c,g]=mkc(HW,T);const gA=mix2('#3a9a3a',E[7],.25);
+  for(let y=0;y<T;y++)for(let x=0;x<HW;x++){const lx=x/Z,h=hs(x>>1,y>>1);let col;
+   if(lx<11||lx>=53){col=mix2(gA,h>.5?'#000000':'#ffffff',h>.85?.18:h<.15?.1:.03);if(((y>>2)+(x>>3))%7===0&&h>.6)col=mix2(gA,'#ffffff',.25)}
+   else if(lx<12||lx>=52)col=((y/Z)%8<4)?E[3]:'#f4f4f4';
+   else{col=mix2('#4a4a54',E[7],.15);col=mix2(col,h>.5?'#ffffff':'#000000',Math.abs(h-.5)*.12);if(lx<13.5||lx>=50.5)col=mix2(col,'#000000',.18)}
+   g.fillStyle=col;g.fillRect(x,y,1,1)}
+  g.fillStyle='#f4f4f4';for(let y=0;y<32;y+=8)for(const lx of[25,38])g.fillRect(lx*Z,y*Z,Z,4*Z);
+  tile=c;SPC.set(key,c)}
+ const off=((sc.dist%32)+32)%32*Z;for(let y=off-T;y<HH;y+=T)hx.drawImage(tile,0,Math.round(y));
+ const gl=hx.createLinearGradient(0,0,0,HH);gl.addColorStop(0,'rgba(0,0,0,.25)');gl.addColorStop(.25,'rgba(0,0,0,0)');hx.fillStyle=gl;hx.fillRect(0,0,HW,HH)};
+BG32.hills=(sc,E)=>{const cam=sc.cam,GY=sc.gy,g=hx.createLinearGradient(0,0,0,HH);g.addColorStop(0,E.bg);g.addColorStop(1,E.bg2||E.bg);hx.fillStyle=g;hx.fillRect(0,0,HW,HH);
+ hx.drawImage(pix(`sun|${E[4]}`,40,40,(xx,yy)=>{const l=sph(xx-20,yy-20,19);return l==null?null:[E[4],.6]},null),180,60);
+ drawTiled(mtnArt('kfar',mix2(E[7],E.bg,.35),150,30),cam*Z*.08,GY*Z-210);drawTiled(mtnArt('kmid',mix2(E[7],'#2f8f3a',.35),110,170),cam*Z*.25,GY*Z-130);
+ const bush=pix(`bush|${E[7]}`,64,40,(xx,yy)=>{const e=(cx,cy,r)=>Math.hypot(xx-cx,yy-cy)<r;if(!(e(14,26,13)||e(32,20,17)||e(50,27,12)))return null;return[mix2('#2f8f3a',E[7],.2),.4-yy/40]});
+ for(let i=-1;i<6;i++){const bxx=i*90-((cam*Z*.55)%90);hx.drawImage(bush,Math.round(bxx),GY*Z-38)}};
 
 function render(){ctx.globalAlpha=1;if(is32()){if(!hiDrawn)bg32();ctx.imageSmoothingEnabled=false;ctx.drawImage(hc,0,0,cv.width,cv.height);for(let i=0;i<W*H;i++)ghost[i]=buf[i];return render16(eraPal())}ctx.drawImage(bgc,0,0);if(era().b16){for(let i=0;i<W*H;i++)ghost[i]=buf[i];return render16(eraPal())}if(cv.style.borderRadius)cv.style.borderRadius='';const E=eraPal(),l=LCDS[S.lc]||LCDS.yesil,s=cell-gap();ctx.fillStyle=l.fg;
  for(let i=0;i<W*H;i++)ghost[i]+=(buf[i]-ghost[i])*.55;
@@ -378,7 +461,7 @@ function Intro(){const id=R.q[R.i],g=GAMES[id],lines=wrap(TOUCH?g.d:g.dk,15);let
  draw(){if(!cd){titleBar(R.pick!=null?'Serbest oyun':`Oyun ${R.i+1}/${R.q.length}`);ctext(g.n,14);rect((W-tw(g.n))>>1,20,tw(g.n),1);lines.slice(0,8).forEach((l,j)=>ctext(l,30+j*8));softkey(TOUCH?'Dokun: başla':'Enter: başla')}
   else{ctext(g.n,30);ctext(3-Math.floor((cd-1)/24),44,1,6)}}}}
 
-function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:true,
+function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:true,gm:g,
  pause(){if(!paused){paused=true;for(const k of['left','right','up','down','5'])up(k);syncChrome()}},
  isPaused:()=>paused,hint:()=>GAMES[id].h,
  mode:()=>paused?'menu':GAMES[id].m,
@@ -386,7 +469,7 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
   if(P.back()){paused=true;for(const k of['left','right','up','down','5'])up(k);beep(500,.06);syncChrome();return}g.update();if(g.over!=null)go(Result(id,Math.max(0,Math.round(g.over)),g.st?g.st():{}))},
  tap(x,y){if(paused){tapKey(y<60?'ok':'c');return true}return g.tap?g.tap(x,y):false},
  drag(x){if(!paused&&g.drag)g.drag(x)},
-  draw(){if(is32()&&g.draw32)g.draw32();else g.draw();if(paused){box(4,36,56,40);ctext('DURAKLADI',40);rect(8,50,48,9);ctext('DEVAM',52,0);ctext('ÇIK',64)}}}}
+  draw(){if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else g.draw();if(paused){box(4,36,56,40);ctext('DURAKLADI',40);rect(8,50,48,9);ctext('DEVAM',52,0);ctext('ÇIK',64)}}}}
 
 function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
   S.xp+=v;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
@@ -519,6 +602,7 @@ const kfmt=v=>v>=10000?Math.floor(v/1000)+'B':String(v);
 
 /* ================= games (64 x 112, play area y 7..111) ================= */
 const TREE=['.#.','###','###','.#.'];
+const TOPEN=f=>['#.###.#','.#####.','##.#.##','.#####.',f?'#.#.#.#':'.#.#.#.'],KOSEN=f=>['.####.','#.##.#','######',f?'#....#':'.#..#.'];
 
 function yilan(){const o={over:null},C=20,RW=34,X0=2,Y0=8;let sn=[{x:10,y:22},{x:10,y:23},{x:10,y:24}],dir={x:0,y:-1},q=[],food,bug=null,t=0,step=5,score=0,eaten=0,dead=0;
  const busy=(x,y)=>sn.some(s=>s.x===x&&s.y===y);
@@ -555,19 +639,10 @@ function yaris(){const o={over:null},L=[15,28,42],PY=98;let lane=1,x=28,cars=[],
   ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))spr2(skinS(CARS,S.car),Math.round(x),PY);
   hud(Math.floor(dist/10)+'M',hearts(lives))};
  o.tap=lx=>{tapKey(lx<32?'left':'right');return true};
- o.draw32=()=>{hiDrawn=true;const E=P32(),hz=132,sky=hx.createLinearGradient(0,0,0,hz);sky.addColorStop(0,E.bg);sky.addColorStop(1,E.bg2||E.bg);hx.fillStyle=sky;hx.fillRect(0,0,HW,hz);
-  hx.drawImage(pix(`sun|${E[4]}`,40,40,(xx,yy)=>{const l=sph(xx-20,yy-20,19);return l==null?null:[E[4],.6]},null),170,40);
-  const steer=(x-28)*2;drawTiled(mtnArt('far',mix2(E[7],E.bg,.3),70,0),steer*.5+dist*.02,hz-70);drawTiled(mtnArt('near',mix2(E[7],'#000000',.25),46,90),steer+dist*.05,hz-46);
-  const gA=mix2('#3a9a3a',E[7],.25),gB=mix2(gA,'#000000',.12),rA=mix2('#55555f',E[7],.2),rB=mix2(rA,'#000000',.08);
-  for(let sy=hz;sy<HH;sy+=2){const u=(sy-hz)/(HH-hz),s=.06+.94*u,z=1/s,st=((z*2.2+dist*.2)|0)&1,cx=126-steer*s*.2,rw=84*s,rb=10*s;
-   hx.fillStyle=st?gA:gB;hx.fillRect(0,sy,HW,2);hx.fillStyle=st?E[3]:'#f4f4f4';hx.fillRect(Math.round(cx-rw-rb),sy,Math.round(rw*2+rb*2),2);hx.fillStyle=st?rA:rB;hx.fillRect(Math.round(cx-rw),sy,Math.round(rw*2),2);
-   if(st){hx.fillStyle='#f4f4f4';for(const lx of[-28,28])hx.fillRect(Math.round(cx+lx*s-1.5*s),sy,Math.max(1,Math.round(3*s)),2)}}
-  const pj=(lx,ly)=>{const u=Math.max(0,Math.min(1.08,(ly+10)/122)),s=.06+.94*u;return{sx:126-steer*s*.2+(lx-31.5)*Z*s,sy:hz+u*(HH-hz),s}};
-  const objs=[];for(const tr of trees)objs.push({y:tr.y+4,d:()=>{const p=pj(tr.x+1.5,tr.y+4);putS(treeArt(E),p.sx+(tr.x<30?-30:30)*p.s,p.sy,p.s*1.7)}});
-  cars.forEach((c,i)=>objs.push({y:c.y+9,d:()=>{const p=pj(c.x+3.5,c.y+9);putS(carRear(i%3===1?'kamyon':'klasik',i%2?E[3]:E[5]),p.sx,p.sy,p.s*1.05)}}));
-  if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))objs.push({y:PY+9,d:()=>{const p=pj(x+3.5,PY+9);putS(carRear(S.car,E[2]),p.sx,p.sy+Math.sin(t/2)*.6,p.s*1.05)}});
-  objs.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
-  hudBar32();hud(Math.floor(dist/10)+'M',hearts(lives))};
+ o.scene=()=>{const ob=[];for(const tr of trees)ob.push({x:tr.x,y:tr.y,s:TREE,r:7,c:'#2f8f3a',sh:1});
+  cars.forEach((c,i)=>ob.push({x:c.x,y:c.y,s:CARR16,r:3,c:i%2?null:'#e8892a',sh:1}));
+  if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))ob.push({x,y:PY,s:skinS(CARS,S.car),r:2,sh:1});
+  return{bg:'road',dist,t,objs:ob,hud:()=>hud(Math.floor(dist/10)+'M',hearts(lives))}};
  return o}
 
 /* Zıpzıp Top: endless jumper. The ball bounces on its own, the player only steers. */
@@ -598,19 +673,15 @@ function top(){const o={over:null};let x=30,y=101,vy=-4.6,tx=null,cam=0,best=0,c
  o.draw=()=>{const C=Math.round(cam);ink('duvar');
   for(const p of pl){const yy=p.y-C;if(p.k==='b'){for(let i=0;i<p.w;i+=3)rect(p.x+i,yy,2,2)}else{rect(p.x,yy,p.w,2);if(p.k==='m'){px(p.x,yy+2);px(p.x+p.w-1,yy+2)}if(p.sp){rect(p.x+4,yy-3,4,1);rect(p.x+5,yy-2,2,1);rect(p.x+4,yy-1,4,1)}}}
   ink('esya');for(const c of cs)if(!c.got){const yy=c.y-C;if((FR>>3)&1)rect(c.x+1,yy,2,4);else{rect(c.x+1,yy,2,1);rect(c.x,yy+1,1,2);rect(c.x+3,yy+1,1,2);rect(c.x+1,yy+3,2,1)}}
-  ink('dusman');for(const e of en)if(!e.dead)spr(['#.###.#','.#####.','##.#.##','.#####.',(FR>>3)&1?'#.#.#.#':'.#.#.#.'],Math.round(e.x),e.y-C);
+  ink('dusman');for(const e of en)if(!e.dead)spr(TOPEN((FR>>3)&1),Math.round(e.x),e.y-C);
   ink('oyuncu');if(!dead||(dead>>2)&1){const bs=BALLS[S.ball]||BALLS.klasik,yy=Math.round(y-C);for(const ox of[0,-64,64]){const xx=Math.round(x)+ox;if(xx<-5||xx>64)continue;spr2(skinS(BALLS,S.ball),xx,yy);if(bs.roll&&!era().b16){const a=t/3;px(xx+2+Math.round(Math.cos(a)*1.4),yy+2+Math.round(Math.sin(a)*1.4),bs.roll===2?1:0)}}}
   hud(String(score()),`¤${coins}`)};
- o.draw32=()=>{hiDrawn=true;const E=P32(),C=cam,alt=Math.min(1,-cam/4000),g=hx.createLinearGradient(0,0,0,HH);
-  g.addColorStop(0,mix2(E.bg,'#000010',alt*.7));g.addColorStop(1,mix2(E.bg2||E.bg,'#101030',alt*.5));hx.fillStyle=g;hx.fillRect(0,0,HW,HH);
-  if(alt>.3){hx.fillStyle='#fff';for(let i=0;i<40;i++){hx.globalAlpha=(alt-.3)*((i*37)%10)/10;hx.fillRect((i*53)%HW,((i*97-C*Z*.05)%HH+HH)%HH,2,2)}hx.globalAlpha=1}
-  const cl=cloudArt();for(let i=0;i<7;i++){const yy=((i*91-C*Z*.35)%(HH+60)+HH+60)%(HH+60)-30;hx.drawImage(cl,(i*67+Math.sin(t/90+i)*10)%(HW+40)-40,yy)}
-  for(const p of pl){const yy=p.y-C;if(yy<-4||yy>112)continue;put(platArt(p.k,p.w,E),p.x,yy);if(p.sp)put(springArt(E[4]),p.x+4,yy-3)}
-  for(const c of cs)if(!c.got)put(coinArt((t>>1)%16,E[4]),c.x,c.y-C);
-  for(const e of en)if(!e.dead)put(blobArt(E[3],(t>>3)&1),e.x,e.y-C);
-  if(!dead||(dead>>2)&1){const b=ballArt(S.ball,E[2]),st=Math.max(-.22,Math.min(.25,-vy*.045)),sy=1+st,sx=1-st*.7;
-   for(const ox of[0,-64,64]){const cx=(x+2.5+ox)*Z,cy=(y-C+2.5)*Z;if(cx<-30||cx>HW+30)continue;hx.save();hx.translate(Math.round(cx),Math.round(cy));hx.rotate(x*.25);hx.scale(sx,sy);hx.drawImage(b,-b.width/2,-b.height/2);hx.restore()}}
-  hudBar32();hud(String(score()),`¤${coins}`)};
+ o.scene=()=>{const C=cam,ob=[];
+  for(const p of pl){const yy=p.y-C;if(yy<-8||yy>112)continue;ob.push({k:'plat',x:p.x,y:yy,w:p.w,pk:p.k,s:[p.k==='b'?Array.from({length:p.w},(_,i)=>i%3<2?'#':'.').join(''):'#'.repeat(p.w)]});if(p.sp)ob.push({k:'spring',x:p.x+4,y:yy-3,s:['####','.##.','####']})}
+  for(const c of cs)if(!c.got)ob.push({k:'coin',x:c.x,y:c.y-C});
+  for(const e of en)if(!e.dead)ob.push({x:e.x,y:e.y-C,s:TOPEN((t>>3)&1),r:3,sh:1});
+  if(!dead||(dead>>2)&1)for(const ox of[0,-64,64])ob.push({k:'ball',x:x+ox,y:y-C,vy,rot:x*.25,s:skinS(BALLS,S.ball)});
+  return{bg:'sky',cam,t,objs:ob,hud:()=>hud(String(score()),`¤${coins}`)}};
  return o}
 
 function refleks(){const o={over:null};let rd=0,st='',t=0,wait=0,goT=0,score=0,ms=0,pts=0;
@@ -714,19 +785,10 @@ function uzay(){const o={over:null};let sx=28,tx=null,bul=[],en=[],eb=[],boom=[]
   ink('mermi');for(const b of bul)rect(b.x,b.y,1,3);for(const b of eb){px(b.x,b.y);if(FR&1)px(b.x+1,b.y+1);else px(b.x-1,b.y+1)}
   for(const b of boom){const k=10-b.t;frame(b.x-k/2,b.y-k/2,k+1,k+1)}
   hud(score,hearts(lives))};
- const s3=Array.from({length:90},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));let neb=null,warp=0;
- o.draw32=()=>{hiDrawn=true;const E=P32();hx.fillStyle=mix2(E.bg,'#000000',.55);hx.fillRect(0,0,HW,HH);
-  if(!neb||neb.k!==E[3]){const[c,g]=mkc(HW,HH*2);for(let i=0;i<14;i++){const x=(i*71)%HW,y=(i*137)%(HH*2),rr=60+(i*29)%90,gr=g.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,(i%2?E[5]:E[3])+'55');gr.addColorStop(1,'#00000000');g.fillStyle=gr;g.fillRect(0,0,HW,HH*2)}neb=c;neb.k=E[3]}
-  const ny=(t*.4)%(HH*2);hx.drawImage(neb,0,ny-HH*2);hx.drawImage(neb,0,ny);
-  const pl=pix(`planet|${E[7]}`,90,90,(x,y)=>{const l=sph(x-45,y-45,44);if(l==null)return null;return[Math.floor((y+Math.sin(x/9)*3)/9)%2?E[7]:mix2(E[7],E[5],.5),l*1.4-.3]},null);hx.drawImage(pl,150,((t*.3)%(HH+300))-150);
-  warp=Math.min(1,.2+score/1500);for(const s of s3){s.z-=.004+.012*warp;if(s.z<=.03){s.x=Math.random()*2-1;s.y=Math.random()*2-1;s.z=1}const px_=128+s.x/s.z*70,py_=180+s.y/s.z*120,sz=Math.max(1,Math.round((1-s.z)*4));if(px_<0||px_>HW||py_<0||py_>HH)continue;hx.globalAlpha=Math.min(1,(1-s.z)*1.4);hx.fillStyle=s.z<.3?'#ffffff':'#bcd4ff';hx.fillRect(Math.round(px_),Math.round(py_),sz,sz*(warp>.6?3:1))}hx.globalAlpha=1;
-  for(const e of en)put(alienArt(e.k,E),e.x,e.y);
-  hx.fillStyle='#fff';hx.shadowColor=E[6];hx.shadowBlur=10;for(const b of bul)hx.fillRect(Math.round(b.x*Z),Math.round(b.y*Z),3,12);
-  hx.shadowColor=E[3];hx.fillStyle=mix2(E[3],'#ffffff',.5);for(const b of eb)hx.fillRect(Math.round(b.x*Z)-2,Math.round(b.y*Z)-2,6,6);hx.shadowBlur=0;
-  for(const b of boom){const k=10-b.t,cx=b.x*Z,cy=b.y*Z;hx.globalAlpha=b.t/10;hx.strokeStyle=E[4];hx.lineWidth=3;hx.beginPath();hx.arc(cx,cy,k*5,0,7);hx.stroke();
-   for(let a=0;a<10;a++){const an=a*.628+b.x,d=k*4+((a*7)%5);hx.fillStyle=a%2?E[6]:E[4];hx.fillRect(Math.round(cx+Math.cos(an)*d),Math.round(cy+Math.sin(an)*d),4,4)}hx.globalAlpha=1}
-  if(!(inv&&(inv>>1)&1)&&!dead){const sh=shipArt(S.ship,E);put(sh,sx,sy);for(const fx of[10,18]){const fl=6+((t*7+fx)%7);hx.fillStyle=E[6];hx.fillRect(Math.round(sx*Z)+fx,sy*Z+20,4,fl);hx.fillStyle='#fff6c0';hx.fillRect(Math.round(sx*Z)+fx+1,sy*Z+20,2,fl*.6)}}
-  hudBar32();hud(score,hearts(lives))};
+ o.scene=()=>{const ob=[];for(const e of en)ob.push({x:e.x,y:e.y,s:e.k===2?E2:E1,r:3});
+  for(const b of bul)ob.push({k:'bul',x:b.x,y:b.y});for(const b of eb)ob.push({k:'eb',x:b.x,y:b.y});for(const b of boom)ob.push({k:'boom',x:b.x,y:b.y,t:b.t});
+  if(!(inv&&(inv>>1)&1)&&!dead)ob.push({k:'ship',x:sx,y:sy,s:skinS(SHIPS,S.ship)});
+  return{bg:'space',t,score,objs:ob,hud:()=>hud(score,hearts(lives))}};
  return o}
 
 function catisma(){const o={over:null};
@@ -883,7 +945,7 @@ function balon(){const o={over:null},C=[2,3,4],B=['.###.','#####','#####','#####
 
 /* Koşucu (16-bit era): auto-running side-scroller. Tap to jump, hold to jump higher, stomp enemies. */
 function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,t=0,score=0,coins=0,stomps=0,lives=3,inv=0,dead=0,solids=[],cs=[],en=[],genX=0,run=0;
- const R1=['..##.','..##.','.###.','#.##.','..##.','.#.#.','#...#'],R2=['..##.','..##.','.###.','..###','..##.','..#..','.##..'],J=['..##.','#.##.','.####','..##.','..##.','.#..#','.#...'];
+ const R1=['..hh.','..ss.','.###.','s.##.','..##.','.k.k.','k...k'],R2=['..hh.','..ss.','.###.','..##s','..##.','..k..','.kk..'],J=['..hh.','s.ss.','.###s','..##.','..##.','.k..k','.k...'];
  const spd=()=>Math.min(2.4,1.1+cam/4000);
  const gen=()=>{while(genX<cam+140){const first=genX===0,w=first?90:24+r(40);solids.push({x:genX,y:GY,w,g:1});
    if(!first&&r(3)===0)en.push({x:genX+8+r(Math.max(1,w-16)),y:GY-5,vx:-.3,d:0});
@@ -909,28 +971,14 @@ function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,
   for(let i=0;i<3;i++){const cx=((i*31-C*.1)%90+90)%90-14;rect(cx,20+i*9,10,2);rect(cx+3,18+i*9,5,2)}
   ink('duvar');for(const s of solids){const x=Math.round(s.x-C);if(s.g){rect(x,s.y,s.w,112-s.y);ink('oyuncu');rect(x,s.y,s.w,1);ink('duvar')}else{rect(x,s.y,s.w,3);for(let i=1;i<s.w;i+=4)px(x+i,s.y+1,0)}}
   ink('esya');for(const c of cs){const x=Math.round(c.x-C);if((FR>>3)&1)rect(x+1,c.y,2,4);else frame(x,c.y,4,4)}
-  ink('dusman');for(const e of en){const x=Math.round(e.x-C);if(e.d)rect(x,e.y+3,6,2);else spr(['.####.','#.##.#','######',(FR>>2)&1?'#....#':'.#..#.'],x,e.y+1)}
-  ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))spr(!gr?J:((run/6|0)&1)?R1:R2,PX,Math.round(y));
+  ink('dusman');for(const e of en){const x=Math.round(e.x-C);if(e.d)rect(x,e.y+3,6,2);else spr(KOSEN((FR>>2)&1),x,e.y+1)}
+  ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))spr2(!gr?J:((run/6|0)&1)?R1:R2,PX,Math.round(y));
   hud(score,hearts(lives));ink();text(`${Math.floor(cam/5)}M`,0,9)};
- o.draw32=()=>{hiDrawn=true;const E=P32(),g=hx.createLinearGradient(0,0,0,HH);g.addColorStop(0,E.bg);g.addColorStop(1,E.bg2||E.bg);hx.fillStyle=g;hx.fillRect(0,0,HW,HH);
-  hx.drawImage(pix(`sun|${E[4]}`,40,40,(xx,yy)=>{const l=sph(xx-20,yy-20,19);return l==null?null:[E[4],.6]},null),180,60);
-  drawTiled(mtnArt('kfar',mix2(E[7],E.bg,.35),150,30),cam*Z*.08,GY*Z-210);drawTiled(mtnArt('kmid',mix2(E[7],'#2f8f3a',.35),110,170),cam*Z*.25,GY*Z-130);
-  const bush=pix(`bush|${E[7]}`,64,40,(xx,yy)=>{const e=(cx,cy,r)=>Math.hypot(xx-cx,yy-cy)<r;if(!(e(14,26,13)||e(32,20,17)||e(50,27,12)))return null;return[mix2('#2f8f3a',E[7],.2),.4-yy/40]});
-  for(let i=-1;i<6;i++){const bxx=i*90-((cam*Z*.55)%90);hx.drawImage(bush,Math.round(bxx),GY*Z-38)}
-  const grass=mix2(E[5],'#3fae49',.65);
-  for(const s of solids){const sx_=Math.round((s.x-cam)*Z),w=s.w*Z;if(sx_>HW||sx_+w<0)continue;
-   if(s.g){hx.fillStyle=E[5];hx.fillRect(sx_,s.y*Z,w,HH-s.y*Z);hx.fillStyle=mix2(E[5],'#000000',.2);for(let yy=s.y*Z+10;yy<HH;yy+=8)for(let xx=0;xx<w;xx+=8)if(hs(Math.floor((s.x*Z+xx)/8),yy>>3)>.75)hx.fillRect(sx_+xx+2,yy,4,4);
-    hx.fillStyle=grass;hx.fillRect(sx_,s.y*Z-2,w,8);hx.fillStyle=mix2(grass,'#ffffff',.3);hx.fillRect(sx_,s.y*Z-2,w,2);hx.fillStyle=mix2(grass,'#000000',.3);for(let xx=0;xx<w;xx+=6)hx.fillRect(sx_+xx,s.y*Z+6,3,2+(hs(s.x+xx,1)>.5?2:0))}
-   else{put(platArt('n',s.w,E),s.x-cam,s.y);hx.fillStyle=mix2(E[5],'#000000',.35);hx.fillRect(sx_+6,s.y*Z+9,3,10);hx.fillRect(sx_+w-9,s.y*Z+9,3,10)}}
-  for(const c of cs)put(coinArt((t>>1)%16,E[4]),c.x-cam,c.y);
-  for(const e of en){const b=blobArt(E[3],(t>>2)&1);if(e.d)hx.drawImage(b,Math.round((e.x-cam)*Z)-1,Math.round((e.y+3)*Z),b.width,8);else put(b,e.x-cam,e.y-1)}
-  if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1)){const bx=PX*Z,by=Math.round(y*Z),ph=run/3,sw=gr?Math.sin(ph):0,dk='#24182e',sk='#ffd2a6',bd=E[2];const R_=(x_,y_,w_,h_,c)=>{hx.fillStyle=c;hx.fillRect(Math.round(x_),Math.round(y_),w_,h_)};
-   R_(bx+8-sw*4,by+18,4,gr?9:6,mix2(bd,'#000000',.4));R_(bx+7-sw*4,by+(gr?26:23),6,2,dk);
-   R_(bx+5,by+9,11,10,bd);R_(bx+5,by+9,11,2,mix2(bd,'#ffffff',.35));R_(bx+5,by+17,11,2,mix2(bd,'#000000',.3));
-   R_(bx+8+sw*4,by+18,4,gr?9:6,bd);R_(bx+7+sw*4,by+(gr?26:23),6,2,dk);
-   R_(bx+6,by,10,9,sk);R_(bx+6,by,10,3,dk);R_(bx+13,by+4,2,2,dk);
-   R_(bx+(gr?9+sw*-5:14),by+(gr?11:6),3,7,sk)}
-  hudBar32();hud(score,hearts(lives));ink();text(`${Math.floor(cam/5)}M`,0,9)};
+ o.scene=()=>{const ob=[];for(const s of solids)ob.push({k:s.g?'ground':'ledge',x:s.x-cam,y:s.y,w:s.w,wx:s.x});
+  for(const c of cs)ob.push({k:'coin',x:c.x-cam,y:c.y});
+  for(const e of en){const s=KOSEN((t>>2)&1);ob.push(e.d?{k:'squash',x:e.x-cam,y:e.y,sp:s,r:3}:{x:e.x-cam,y:e.y+1,s,r:3,sh:1})}
+  if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))ob.push({x:PX,y,s:!gr?J:((run/6|0)&1)?R1:R2,r:2,sh:1,cr:1});
+  return{bg:'hills',cam,gy:GY,t,objs:ob,hud:()=>{hud(score,hearts(lives));ink();text(`${Math.floor(cam/5)}M`,0,9)}}};
  return o}
 
 const GAMES={
@@ -974,7 +1022,7 @@ for(const[k,d]of[['balls','klasik'],['cars','klasik'],['lcds','yesil'],['snakes'
 if(S.rd==null){S.rd=0;while(S.rd<ROAD.length&&S.xp>=ROAD[S.rd].xp){const s=ROAD[S.rd];if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v);S.rd++}}
 if(DEV){S.un=Object.keys(GAMES);S.lcds=Object.keys(LCDS);for(const k of SKINSETS)S[k.own]=Object.keys(k.SET);S.tones=Object.keys(TONES);S.gold=Math.max(S.gold,99999);save()}
 resize();applySkin();applyVhs();go(Standby());requestAnimationFrame(loop);
-window.__t={go,GameScene,startRun,S,GAMES,Badges,BadgeInfo,Eras,Final,Result,applySkin,setR:v=>R=v,get R(){return R},get scene(){return scene}};
+window.__t={dbg:{up4,P32,S16,TOPEN,KOSEN,CARR16,TREE,shipArt,blobArt,alienArt,ART32,BG32},cont:()=>scene.gm&&scene.gm.scene?contCheck(scene.gm.scene()):null,go,GameScene,startRun,S,GAMES,Badges,BadgeInfo,Eras,Final,Result,applySkin,setR:v=>R=v,get R(){return R},get scene(){return scene}};
 }
 </script>
 </body>
