@@ -630,7 +630,7 @@ function yaris(){const o={over:null},L=[15,28,42],PY=98;let lane=1,x=28,cars=[],
   if(P.l()&&lane>0){lane--;beep(500,.03)}if(P.r()&&lane<2){lane++;beep(500,.03)}x+=(L[lane]-x)*.45;
   sp=Math.min(3.1,1.1+dist/2600);dist+=sp;dash=(dash+sp)%8;
   for(const tr of trees){tr.y+=sp;if(tr.y>112){tr.y-=112;tr.x=tr.x>30?55+r(6):1+r(7)}}
-  spawn-=sp;if(spawn<=0){spawn=24+r(20);const busy=cars.filter(c=>c.y<6).map(c=>c.l);const opts=[0,1,2].filter(l=>!busy.includes(l));if(opts.length>1||!busy.length){const l=opts[r(opts.length)];cars.push({l,x:L[l],y:-10})}}
+  spawn-=sp;if(spawn<=0){spawn=24+r(20);const busy=cars.filter(c=>c.y<6).map(c=>c.l);const opts=[0,1,2].filter(l=>!busy.includes(l));if(opts.length>1||!busy.length){const l=opts[r(opts.length)];cars.push({l,x:L[l],y:-10,v:r(2)})}}
   for(const c of cars)c.y+=sp*.65;cars=cars.filter(c=>c.y<114);
   if(inv>0)inv--;else for(const c of cars)if(Math.abs(c.x-x)<6&&Math.abs(c.y-PY)<8){lives--;inv=45;beep(120,.35,'sawtooth');if(lives<=0)dead=1;break}};
  o.draw=()=>{ink('duvar');rect(11,7,1,105);rect(52,7,1,105);ink('arka');for(let y=-8+dash;y<112;y+=8){rect(25,y,1,4);rect(38,y,1,4)}
@@ -640,7 +640,7 @@ function yaris(){const o={over:null},L=[15,28,42],PY=98;let lane=1,x=28,cars=[],
   hud(Math.floor(dist/10)+'M',hearts(lives))};
  o.tap=lx=>{tapKey(lx<32?'left':'right');return true};
  o.scene=()=>{const ob=[];for(const tr of trees)ob.push({x:tr.x,y:tr.y,s:TREE,r:7,c:'#2f8f3a',sh:1});
-  cars.forEach((c,i)=>ob.push({x:c.x,y:c.y,s:CARR16,r:3,c:i%2?null:'#e8892a',sh:1}));
+  for(const c of cars)ob.push({x:c.x,y:c.y,s:CARR16,r:3,c:c.v?null:'#e8892a',sh:1});
   if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))ob.push({x,y:PY,s:skinS(CARS,S.car),r:2,sh:1});
   return{bg:'road',dist,t,objs:ob,hud:()=>hud(Math.floor(dist/10)+'M',hearts(lives))}};
  return o}
