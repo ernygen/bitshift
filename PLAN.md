@@ -1,0 +1,35 @@
+# Sürpriz Salonu: Yol Haritası
+
+Bu dosya, oturum özetlense ya da kesilse bile kaldığım yerden devam edebilmem için kalıcı hafızadır.
+Her alt adım bitince işaretlenir.
+
+## Kararlar (2026-12-05)
+- **8 çağ:** LCD → Renkli LCD → 16-bit → 32-bit → 2.5D → Voksel → Low-poly 3D → HD 3D
+- **Süreklilik kuralı ("aile benzerliği"):**
+  - Sabit kalanlar: silüet ve oranlar, ana renk ve rol renkleri, imza detaylar, oyun mantığı ve vuruş alanları.
+  - Gelişenler: çözünürlük, ışık, animasyon, derinlik, kamera eğimi.
+  - Küçültme testi: yeni çizim 64×112 ızgaraya küçültülüp siyah-beyaza çevrildiğinde eski sprite'a benzemeli.
+- **Kamera:** her çağda kademeli yatar (32-bit 0°, 2.5D ~20°, Voksel ~35°, Low-poly ~45° takip eden kamera, HD serbest).
+- **Voksel çağı:** 3D modeller, mevcut piksel sprite'ların küp küp kabartılmasıyla üretilir.
+- **Oynanış:** 2D mantık korunur. Tek istisna HD çağı: **Koşucu, Yılan, Uzay ve Yarış gerçek 3D oynanışa geçer.**
+- **Yeni oyunlar:** 2.5D, Voksel, Low-poly ve HD çağlarının her biri kendine özgü bir yeni oyunla açılır.
+- **Tempo:** sıfırdan HD'ye yaklaşık 5 saat oyun süresi. XP eşikleri son aşamada ölçümle ayarlanır.
+- **3D çizici:** kütüphane yok, el yazımı küçük bir WebGL çizici (tek dosya, çevrimdışı çalışır).
+- **Mimari:** her oyun bir nesne listesi verir (`objs()` → `{x,y,w,h,role,kind,...}`). Her çağın çizicisi bu listeyi kendi tarzında çizer.
+- **Yedek:** GitHub özel deposu (kullanıcı açacak; entegrasyonun depo oluşturma yetkisi yok). İmza anahtarları depoya girmez, kullanıcıya dosya olarak gönderildi.
+
+## Aşamalar
+- [x] 1–5: temel oyunlar, renk, 16-bit, Yolculuk (sandıklar), VHS, çağa bağlı oyunlar ve skinler
+- [x] 6A: 32-bit hi-res altyapısı (top, uzay, yarış, koşucu)
+- [ ] **A1. Mimari:** nesne listesi arayüzü, çağ çizici tablosu, küçültme testi; Yarış 32-bit'te üstten görünüme döner, Koşucu 16-bit kimliğine bağlanır
+- [ ] **A2. (6B)** Kalan 10 oyunun 32-bit çizimi: yilan, refleks, sayi, duvar, catisma, kanat, kule, blok, renk, balon
+- [ ] **A3. 2.5D çağı:** eğik perspektifli zemin, katmanlı derinlik, yeni oyun, çağ geçiş animasyonu
+- [ ] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
+- [ ] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
+- [ ] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
+- [ ] **A7. Son yayın:** DEV=false, XP eşikleri (~5 saat), düşük donanım yedeği, gerçek cihaz testi
+
+## Çalışma kuralları
+- Her alt adım test edilmiş ve çalışır durumda biter (Playwright regresyon: t9, t14, t17, t19, t23, t25 ve yenileri).
+- Her aşama sonunda: artifact yayını, APK derlemesi, git commit (depo bağlıysa push).
+- Artifact slug: 2f35b422-76eb-4943-9e1a-5969ee8855f6
