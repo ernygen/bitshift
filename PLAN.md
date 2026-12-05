@@ -144,3 +144,9 @@ Karar taslağı: sıfırdan yazılmaz. Önce çerçeve (W1a), sonra gerçek geni
   - Dikey doğalı oyunlar (Tower, Bounce, Brick Break) ortada dar alanla oynanır ya da ayrıca tasarlanır.
   - Test: smoke.js'e "wide" turu eklenir (13 oyun × 8 çağ × 2 düzen), OVF kontrolü yatayda da çalışır.
 - **Açık sorular:** Kayıtlar düzenden bağımsız olacak, skor tabloları da ortak mı olsun? Yatay düzende dokunmatik kontroller nereye gelsin?
+
+### W2. Kendi kodumuzla efektler (itch.io paketlerinden ilham, dosya almadan)
+- Dış paket eklenmez: tarz (aile benzerliği), tek dosya kuralı ve lisans (MIT repo, ham dosya dağıtımı) yüzünden.
+- **Patlama animasyonu:** 4–5 karelik sprite, bütün çağlarda büyür. Crate Blast bombaları, Space War vuruşları, Shootout.
+- **Dönen piksel gezegen:** Space War arka planı, kodla üretilir. LCD'de tek renk daire, HD'de gölgeli küre.
+- İlham kaynakları: itch.io "Super Pixel Effects Gigapack", "PVFX Foundry", "Pixel Planet Generator". Lisansları doğrulanmadı, dosyalarına ihtiyaç yok.
