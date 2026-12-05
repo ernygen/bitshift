@@ -81,3 +81,7 @@ Her alt adım bitince işaretlenir.
 - Yeni oyun Crate Blast (era vox, m:'swipe'): ızgarada yürü, bomba bırak, sandık kır, tüm böcekleri patlatınca seviye geçer. Güçlendiriciler: kalp (can), menzil, ekstra bomba. Kahraman Bit. Rozetler: Blockhead (Voxel çağı), Demolition (seviye 5).
 - Yol: 45000 vox, 48000 Crate Blast, 55000 800 altın. Göç S.rv=3 (vox sonrası alınmış adımları geri sarar).
 - Testler: t38 (voksel ekran görüntüleri), t39 (hub voksel Bit), t40 (Crate Blast oynanış), t36'ya vox eklendi.
+
+### Ek: Tower "Apartment" skin'i
+- Mağaza > Skins > Tower: Blocks (bedava) / Apartment (150 altın). S.towers / S.tower.
+- Apartment'ta kat vinçten iple sarkar, dokununca yukarıdan düşer, inince kesme hesaplanır. Katlar pencereli (renkli çağlarda ışıklı), zemin katta kapı, çatı çizgisi. Test: t41, t42.
