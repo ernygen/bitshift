@@ -62,7 +62,7 @@ const spr=(a,x,y,c=1)=>{for(let j=0;j<a.length;j++)for(let i=0;i<a[j].length;i++
 const FD={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25573',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',
  'Ç':'34432','Ğ':'70353','İ':'20727','Ö':'50757','Ş':'34162','Ü':'50557',0:'75557',1:'26227',2:'71747',3:'71317',4:'55711',5:'74717',6:'74757',7:'71122',8:'75757',9:'75717',
  ' ':'00000','.':'00002',"'":'22000',',':'00024',':':'02020','!':'22202','?':'61202','-':'00700','+':'02720','/':'11244','>':'42124','<':'12421','(':'12221',')':'42224','%':'51245','*':'52725','#':'57575','=':'07070',"'":'22000','_':'00007','▲':'02700','▼':'07200','►':'46764','◄':'13731','♥':'57720','¤':'02520'};
-const text=(s,x,y,c=1,k=1)=>{for(const ch of String(s).toUpperCase()){const g=FD[ch]||FD['?'];for(let j=0;j<5;j++)for(let b=0;b<3;b++)if(+g[j]>>(2-b)&1)rect(x+b*k,y+j*k,k,k,c);x+=4*k}if(DEV&&x-k>W)console.warn('OVF',s);return x};
+const text=(s,x,y,c=1,k=1)=>{if(DEV&&x<0)console.warn('OVF',s);for(const ch of String(s).toUpperCase()){const g=FD[ch]||FD['?'];for(let j=0;j<5;j++)for(let b=0;b<3;b++)if(+g[j]>>(2-b)&1)rect(x+b*k,y+j*k,k,k,c);x+=4*k}if(DEV&&x-k>W)console.warn('OVF',s);return x};
 const tw=(s,k=1)=>[...String(s)].length*4*k-k;
 const ctext=(s,y,c=1,k=1)=>text(s,(W-tw(s,k))>>1,y,c,k);
 const titleBar=t=>{ink();rect(0,0,W,7);ctext(t,1,0)};
@@ -765,7 +765,7 @@ function BadgeInfo(i){const b=BADGES[i],has=S.bd.includes(b.k),ls=wrap(b.d,15);r
 function Eras(sel=Math.max(0,ERAS.findIndex(e=>e.id===era().id))){const L=List('Eras',()=>ERAS.map(e=>({t:e.n,r:era().id===e.id?'►':!eraOpen(e)&&!(DEV&&e.scr)?kfmt(e.xp):eraPlayable(e)?'':'Soon'})),
  (i)=>{const e=ERAS[i];if(!eraOpen(e)&&!(DEV&&e.scr)){popup(`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}if(!eraPlayable(e)){popup('SOON!');return}
   S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup(e.n.toUpperCase().slice(0,14))},()=>go(MainMenu(2)),sel);
- const d=L.draw;L.draw=()=>{d();const y=60;ink();ctext('EXPERIENCE',y);ctext(`${S.xp} XP`,y+8);xpBar(y+16);const n=nextEra();ctext(n?`${n.n.split(' ')[0]}: ${kfmt(n.xp)}`:'ALL OPEN',y+24);};return L}
+ const d=L.draw;L.draw=()=>{d();const y=9+ERAS.length*8+4;ink();ctext(`${kfmt(S.xp)} XP`,y);xpBar(y+8);const n=nextEra();ctext(n?`${n.n.split(' ')[0]}: ${kfmt(n.xp)}`:'ALL OPEN',y+15);};return L}
 const Records=()=>List('Records',()=>Object.entries(GAMES).map(([k,g])=>({t:g.n,r:S.un.includes(k)?String(S.best[k]??'-'):'Locked'})),()=>{},()=>go(ScoresMenu(1)),0,'');
 
 const Settings=(sel=0)=>List('Settings',()=>[{t:'Sound',r:S.mute?'Off':'On'},{t:'Key sound',r:S.kt?'On':'Off'},{t:'VHS effect',r:S.vhs?'On':'Off'}],i=>{if(i===0)S.mute=!S.mute;else if(i===1)S.kt=!S.kt;else{S.vhs=!S.vhs;applyVhs()}save();beep(900,.05)},()=>go(MainMenu(5)),sel,'Change');
