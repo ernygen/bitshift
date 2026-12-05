@@ -13,6 +13,7 @@ Her alt adım bitince işaretlenir.
 - **Voksel çağı:** 3D modeller, mevcut piksel sprite'ların küp küp kabartılmasıyla üretilir.
 - **Oynanış:** 2D mantık korunur. Tek istisna HD çağı: **Koşucu, Yılan, Uzay ve Yarış gerçek 3D oynanışa geçer.**
 - **Yeni oyunlar:** 2.5D, Voksel, Low-poly ve HD çağlarının her biri kendine özgü bir yeni oyunla açılır.
+- **Oyunlar (9 + çağ oyunları):** Yılan, Yarış, Zıpzıp Top, Duvar Kır, Kule, Kanat, Uzay, Çatışma (LCD), Koşucu (16-bit). Refleks, Sayı Ezberi, Renk Kapısı, Balon Avı ve Blok çıkarıldı (kullanıcı kararı). 2.5D, Voksel, Low-poly ve HD birer yeni oyun getirecek.
 - **Tempo:** sıfırdan HD'ye yaklaşık 5 saat oyun süresi. XP eşikleri son aşamada ölçümle ayarlanır.
 - **3D çizici:** kütüphane yok, el yazımı küçük bir WebGL çizici (tek dosya, çevrimdışı çalışır).
 - **Mimari:** her oyun bir nesne listesi verir (`objs()` → `{x,y,w,h,role,kind,...}`). Her çağın çizicisi bu listeyi kendi tarzında çizer.
@@ -22,7 +23,7 @@ Her alt adım bitince işaretlenir.
 - [x] 1–5: temel oyunlar, renk, 16-bit, Yolculuk (sandıklar), VHS, çağa bağlı oyunlar ve skinler
 - [x] 6A: 32-bit hi-res altyapısı (top, uzay, yarış, koşucu)
 - [x] **A1. Mimari:** nesne listesi arayüzü, çağ çizici tablosu, küçültme testi; Yarış 32-bit'te üstten görünüme döner, Koşucu 16-bit kimliğine bağlanır
-- [x] **A2. (6B)** Kalan 10 oyunun 32-bit çizimi: yilan, refleks, sayi, duvar, catisma, kanat, kule, blok, renk, balon
+- [x] **A2. (6B)** Kalan oyunların 32-bit çizimi
 - [ ] **A3. 2.5D çağı:** eğik perspektifli zemin, katmanlı derinlik, yeni oyun, çağ geçiş animasyonu
 - [ ] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
 - [ ] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
@@ -38,6 +39,8 @@ Her alt adım bitince işaretlenir.
 - Sahnesi olmayan oyunlar `frame32`: LCD karesi (rol 1 hariç) EPX×2 + mesafe tabanlı eğim + gölge ile büyütülür; rol 1 (yazı/arayüz) keskin kalır. Arka plan `GAMES[id].b32` (lawn, panel, night, arena, sky, city, well), parametre `o.bgs()`.
 - Kanat ve Duvar Kır tam sahneye geçti (yumuşak hareket): pipe, gnd, bird, brick, paddle, dball.
 - Test: t29 (10 oyun, argümanlar: oyun listesi, palet).
+
+- Yolculuk yeniden düzenlendi (18 adım); eski kayıtlar `S.rv=2` göçüyle eşlenir. Test: t30.
 
 ## Çalışma kuralları
 - Her alt adım test edilmiş ve çalışır durumda biter (Playwright regresyon: t9, t14, t17, t19, t23, t25 ve yenileri).
