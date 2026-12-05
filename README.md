@@ -31,6 +31,7 @@
 - [Build the Android app](#build-the-android-app)
 - [How it works](#how-it-works)
 - [Development](#development)
+- [Roadmap](#roadmap)
 - [Changelog](#changelog)
 - [License](#license)
 
@@ -126,6 +127,14 @@ node tools/smoke.js                       # boots the game headless and plays a 
 ```
 
 Both run on every push through GitHub Actions ([`check.yml`](.github/workflows/check.yml)). See [CONTRIBUTING.md](CONTRIBUTING.md) before sending changes and [SECURITY.md](SECURITY.md) to report a problem.
+
+## Roadmap
+
+Ideas being considered, not started yet:
+
+- **16:9 landscape layout for the web.** First a landscape frame around the portrait screen (Bit and the story on one side, XP, lives and era info on the other) that evolves with the eras, from an old phone body to a modern HUD. Then true widescreen play for the games that gain the most from it: the HD 3D games, Runner, Flap, Racer, Puck Duel and Slalom. The Android app stays portrait.
+
+Have an idea? [Open an issue](https://github.com/ernygen/bitshift/issues/new/choose).
 
 ## Changelog
 

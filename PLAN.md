@@ -126,3 +126,21 @@ Her alt adım bitince işaretlenir.
 - Repo herkese açık (kullanıcı yaptı). v1.0.0 release'i APK ile yayında (kullanıcı web'den oluşturdu).
 - Pages'e hazır: `.nojekyll`, index.html'de og/twitter meta (görsel `docs/media/social.png`), README'de "Play in your browser" (ernygen.github.io/bitshift) ve "Download for Android" (releases/latest) linkleri. Issue şablonları + dependabot (actions).
 - Bu oturum release, ayar, etiket ve Pages API'lerine yazamaz; bunları kullanıcı yapar.
+
+## Düşünülen özellikler (henüz başlanmadı)
+
+### W1. Web için 16:9 yatay düzen
+Karar taslağı: sıfırdan yazılmaz. Önce çerçeve (W1a), sonra gerçek geniş ekran sadece genişlikten kazanan oyunlara (W1b). APK dikey kalır. Web, ekran oranına bakıp düzeni kendi seçer: geniş ekranda yatay, telefonda bugünkü dikey.
+
+- **Mevcut durum:** Mantık 64×112 dikey sanal ekranda (`const W=64,H=112`). Ölçekleme tek yerde, `resize()`. Ama oyunların içinde de sabit sayılar var (koddaki 112 ve 64'ler; kale, orta çizgi, duvar gibi).
+- **W1a. Yatay çerçeve (1–2 aşama):**
+  - Oyun ekranı dikey kalır, 16:9'un ortasına oturur.
+  - Yan paneller: solda Bit ve hikaye konuşmaları; sağda XP, can, skor ve çağ bilgisi; ayrıca klavye ve dokunmatik ipuçları.
+  - Çerçeve çağla gelişir: LCD'de eski telefon gövdesi, 16-bit'te el konsolu, HD'de modern arayüz.
+  - Oyun mantığına dokunulmaz.
+- **W1b. Gerçek geniş ekran (oyun oyun):**
+  - W ve H değişken olur (örneğin 200×112). Çizim katmanı genelleştirilir: buf/ghost/role tamponları, hc/hx hi-res katmanı, VX kamera sığdırma, yüzen yazılar.
+  - Her oyuna "wide" profili eklenir. Uyarlama sırası: HD 3D oyunlar (Snake, Racer, Space War, Runner), sonra Flap, Puck (yatay masa), Slalom, Hopper.
+  - Dikey doğalı oyunlar (Tower, Bounce, Brick Break) ortada dar alanla oynanır ya da ayrıca tasarlanır.
+  - Test: smoke.js'e "wide" turu eklenir (13 oyun × 8 çağ × 2 düzen), OVF kontrolü yatayda da çalışır.
+- **Açık sorular:** Kayıtlar düzenden bağımsız olacak, skor tabloları da ortak mı olsun? Yatay düzende dokunmatik kontroller nereye gelsin?
