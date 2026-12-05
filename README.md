@@ -9,6 +9,7 @@
   <img alt="single file" src="https://img.shields.io/badge/single%20file-index.html-c7f0d8?labelColor=43523d">
   <img alt="no dependencies" src="https://img.shields.io/badge/dependencies-none-c7f0d8?labelColor=43523d">
   <img alt="platforms" src="https://img.shields.io/badge/plays%20on-Android%20%7C%20browser-c7f0d8?labelColor=43523d">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-c7f0d8?labelColor=43523d"></a>
   <a href=".github/workflows/check.yml"><img alt="checks" src="https://github.com/ernygen/bitshift/actions/workflows/check.yml/badge.svg"></a>
 </p>
 
@@ -27,6 +28,7 @@
 - [How it works](#how-it-works)
 - [Development](#development)
 - [Changelog](#changelog)
+- [License](#license)
 
 ## What is it?
 
@@ -124,3 +126,7 @@ Both run on every push through GitHub Actions ([`check.yml`](.github/workflows/c
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE) © 2026 ernygen

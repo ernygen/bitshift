@@ -6,7 +6,7 @@ All notable changes to BitShift. The format follows [Keep a Changelog](https://k
 
 ### Added
 - README with a banner, an eras strip, game screenshots, a demo GIF and a 20 s trailer (`docs/media/`).
-- `CHANGELOG.md`, `CONTRIBUTING.md` and `SECURITY.md`.
+- `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md` and an MIT `LICENSE`.
 - `tools/check_repo.py` (repo hygiene) and `tools/smoke.js` (headless boot of every game in every era), run on each push by GitHub Actions.
 
 ## [1.0.0] - 2026-12-05

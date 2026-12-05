@@ -122,4 +122,4 @@ Her alt adım bitince işaretlenir.
 - README (banner, çağ şeridi, 13 oyun görseli, demo GIF, 20 sn fragman), CHANGELOG (Keep a Changelog; v0.1.0, v0.5.0, v1.0.0 etiketleri), CONTRIBUTING, SECURITY.
 - Görseller `docs/media/`; üretim betikleri git dışı `brag-output/work/` içinde (cap.js, compose.py, music.py, shots.js, mkmedia.py).
 - `tools/check_repo.py` (bağlantılar, anahtar dosyası, tek dosya kuralı) ve `tools/smoke.js` (13 oyun × 8 çağ, hata/OVF yok); `.github/workflows/check.yml` her push'ta ikisini çalıştırır.
-- LICENSE henüz yok: kullanıcının kararı.
+- Lisans: MIT (kullanıcı kararı).
