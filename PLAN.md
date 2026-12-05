@@ -17,6 +17,7 @@ Her alt adım bitince işaretlenir.
 - **Yeni oyunlar:** 2.5D, Voksel, Low-poly ve HD çağlarının her biri kendine özgü bir yeni oyunla açılır.
 - **Oyunlar (9 + çağ oyunları):** Yılan, Yarış, Zıpzıp Top, Duvar Kır, Kule, Kanat, Uzay, Çatışma (LCD), Koşucu (16-bit). Refleks, Sayı Ezberi, Renk Kapısı, Balon Avı ve Blok çıkarıldı (kullanıcı kararı). 2.5D, Voksel, Low-poly ve HD birer yeni oyun getirecek.
 - **Dil:** sadece İngilizce (kullanıcı kararı). Yeni yazılar İngilizce eklenir. DEV modunda ekrandan taşan yazı konsola `OVF` olarak düşer; test: t33 (bütün menüler ve oyun tanıtımları).
+- **Canlar:** her oyun 1 canla başlar, en fazla 3 (MAXL). Ekstra can oyun içi booster'la gelir: Snake kalp elması (çarpınca hayalet modu: duvardan geçer), Bounce platform üstü kalp (düşünce kurtarma zıplaması), Hopper çimde kalp (son güvenli çim sırasına döner), Racer yolda kalp, Brick Break = kapsülü (ekranı kaplayan güvenlik ağı), Space War düşen kalp, Flap boşlukta kalp, Tower 5 kusursuz üst üste, Runner çıkıntı üstü kalp, Shootout sağlık kiti.
 - **Tempo:** sıfırdan HD'ye yaklaşık 5 saat oyun süresi. XP eşikleri son aşamada ölçümle ayarlanır.
 - **3D çizici:** kütüphane yok, el yazımı küçük bir WebGL çizici (tek dosya, çevrimdışı çalışır).
 - **Mimari:** her oyun bir nesne listesi verir (`objs()` → `{x,y,w,h,role,kind,...}`). Her çağın çizicisi bu listeyi kendi tarzında çizer.
