@@ -303,6 +303,56 @@ function up4(s,base,E,c,crisp){const key=`up|${s.join('/')}|${base}|${crisp?1:0}
  SPC.set(key,cv_);return cv_}
 const shadeOf=c=>{const k=c;if(k._sh)return k._sh;const[s,g]=mkc(c.width,c.height);g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);k._sh=s;return s};
 function art32(o,E){if(!o.s)return;const c=up4(o.s,o.r||1,E,o.c,o.cr);if(o.sh){hx.globalAlpha=.3;put(shadeOf(c),o.x,o.y,3,4);hx.globalAlpha=1}put(c,o.x,o.y)}
+/* ---- 32-bit for games without a scene: grow the LCD frame itself (same pixels -> same shapes), UI text (role 1) stays crisp on top ---- */
+const F32={c:null,g:null,id:null,sh:null,shg:null,last:null,bg:null};
+function frame32(bgk,sc){hiDrawn=true;const E=P32();(BG32[bgk]||bg32)(sc||{t:FR,cam:0},E);
+ const y0=7,h=H-y0,w=W,g=new Uint8Array(w*h);let any=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*W+x;if(buf[i]&&role[i]!==1){g[y*w+x]=role[i];buf[i]=0;any=1}}
+ if(!F32.c){[F32.c,F32.g]=mkc(w*4,h*4);[F32.sh,F32.shg]=mkc(w*4,h*4);F32.id=F32.g.createImageData(w*4,h*4)}
+ const key=g.join('')+E[2]+E[3]+E[5]+E[7];
+ if(key!==F32.last){F32.last=key;const gw=w*4,gh=h*4,G=epx(epx(g,w,h),w*2,h*2),N=gw*gh,d=new Float32Array(N);
+  for(let i=0;i<N;i++)d[i]=G[i]?99:0;
+  const D=1,D2=1.41;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x;if(!d[i])continue;let m=d[i];const k=G[i];
+   if(x>0)m=Math.min(m,G[i-1]===k?d[i-1]+D:.5);if(y>0){m=Math.min(m,G[i-gw]===k?d[i-gw]+D:.5);if(x>0)m=Math.min(m,G[i-gw-1]===k?d[i-gw-1]+D2:.7);if(x<gw-1)m=Math.min(m,G[i-gw+1]===k?d[i-gw+1]+D2:.7)}
+   if(x===0||y===0)m=Math.min(m,.5);d[i]=m}
+  for(let y=gh-1;y>=0;y--)for(let x=gw-1;x>=0;x--){const i=y*gw+x;if(!d[i])continue;let m=d[i];const k=G[i];
+   if(x<gw-1)m=Math.min(m,G[i+1]===k?d[i+1]+D:.5);if(y<gh-1){m=Math.min(m,G[i+gw]===k?d[i+gw]+D:.5);if(x<gw-1)m=Math.min(m,G[i+gw+1]===k?d[i+gw+1]+D2:.7);if(x>0)m=Math.min(m,G[i+gw-1]===k?d[i+gw-1]+D2:.7)}
+   if(x===gw-1||y===gh-1)m=Math.min(m,.5);d[i]=m}
+  const R=3,hh=i=>{const v=Math.min(d[i],R)/R;return 1-(1-v)*(1-v)},px_=F32.id.data,cols={};
+  for(const k of[2,3,4,5,6,7]){cols[k]=hexc(E[k]||E[1])}
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x,o=i*4,k=G[i];
+   if(!k){const nb=(x>0&&G[i-1])||(x<gw-1&&G[i+1])||(y>0&&G[i-gw])||(y<gh-1&&G[i+gw]);if(nb){px_[o]=24;px_[o+1]=18;px_[o+2]=36;px_[o+3]=230}else px_[o+3]=0;continue}
+   const nx=(x<gw-1&&G[i+1]?hh(i+1):0)-(x>0&&G[i-1]?hh(i-1):0),ny=(y<gh-1&&G[i+gw]?hh(i+gw):0)-(y>0&&G[i-gw]?hh(i-gw):0);
+   let l=(nx*.6+ny*.8)*1.4+.12+(hs(x>>1,y>>1)-.5)*.08;l=Math.round(Math.max(-1,Math.min(1,l))*3)/3*.5;
+   const c=cols[k]||cols[2];for(let j=0;j<3;j++)px_[o+j]=l>=0?c[j]+(255-c[j])*l:c[j]*(1+l);px_[o+3]=255}
+  F32.g.putImageData(F32.id,0,0);F32.shg.clearRect(0,0,gw,gh);F32.shg.globalCompositeOperation='source-over';F32.shg.drawImage(F32.c,0,0);F32.shg.globalCompositeOperation='source-in';F32.shg.fillStyle='#000';F32.shg.fillRect(0,0,gw,gh);F32.shg.globalCompositeOperation='source-over'}
+ if(!any)return;hx.globalAlpha=.28;hx.drawImage(F32.sh,3,y0*Z+4);hx.globalAlpha=1;hx.drawImage(F32.c,0,y0*Z)}
+/* backdrops for the frame games */
+const bgGrad=(E,a,b)=>{const g=hx.createLinearGradient(0,0,0,HH);g.addColorStop(0,a||E.bg);g.addColorStop(1,b||E.bg2||E.bg);hx.fillStyle=g;hx.fillRect(0,0,HW,HH)};
+BG32.lawn=(sc,E)=>{const a=mix2('#3a9a3a',E[7],.3),b=mix2(a,'#000000',.1);for(let y=0;y<HH;y+=12)for(let x=0;x<HW;x+=12){hx.fillStyle=((x+y)/12)&1?a:b;hx.fillRect(x,y,12,12)}};
+BG32.arena=(sc,E)=>{const a=mix2('#b08a5a',E[7],.35);hx.fillStyle=a;hx.fillRect(0,0,HW,HH);for(let y=0;y<HH;y+=32)for(let x=0;x<HW;x+=32){hx.fillStyle=mix2(a,hs(x,y)>.5?'#ffffff':'#000000',.06+hs(y,x)*.06);hx.fillRect(x+1,y+1,30,30)}};
+BG32.night=(sc,E)=>{bgGrad(E,mix2(E.bg,'#000000',.5),E.bg);hx.fillStyle='#fff';for(let i=0;i<50;i++){hx.globalAlpha=.3+.5*hs(i,7);hx.fillRect((i*53)%HW,(i*97)%HH,2,2)}hx.globalAlpha=1};
+BG32.panel=(sc,E)=>{bgGrad(E);hx.globalAlpha=.07;hx.fillStyle=E[1];for(let y=0;y<HH;y+=8)hx.fillRect(0,y,HW,1);hx.globalAlpha=1};
+BG32.well=(sc,E)=>{bgGrad(E,mix2(E.bg,'#000000',.3),mix2(E.bg2||E.bg,'#000000',.3));hx.fillStyle='rgba(0,0,0,.35)';hx.fillRect(7*Z,10*Z,50*Z,100*Z);hx.strokeStyle='rgba(255,255,255,.06)';for(let x=7;x<=57;x+=5){hx.beginPath();hx.moveTo(x*Z,10*Z);hx.lineTo(x*Z,110*Z);hx.stroke()}};
+BG32.city=(sc,E)=>{bgGrad(E);const sk=pix(`city|${E[7]}`,HW,120,(x,y)=>{const b=Math.floor(x/22),top=40+hs(b,3)*70;if(y<120-top)return null;const win=(x%22)>4&&(x%22)<18&&(x%6)<3&&(y%10)<5&&hs(x>>2,y>>2)>.4;return[win?E[4]:mix2(E[7],'#000000',.3),win?.4:-.2]},null);hx.drawImage(sk,0,HH-120+Math.min(400,(sc.cam||0)*-Z*.3))};
+/* Kanat + Duvar Kır looks */
+const pipeCol=E=>mix2('#3fae49',E[5],.25);
+ART32.pipe=(o,E)=>{const X=Math.round(o.x*Z),Y=Math.round(o.y*Z),h=Math.round(o.h*Z),c=pipeCol(E),cap=12;if(h<=0)return;
+ const body=hx.createLinearGradient(X,0,X+7*Z,0);body.addColorStop(0,mix2(c,'#000000',.25));body.addColorStop(.3,mix2(c,'#ffffff',.35));body.addColorStop(.55,c);body.addColorStop(1,mix2(c,'#000000',.45));
+ hx.fillStyle='#181224';hx.fillRect(X-1,Y,7*Z+2,h);hx.fillStyle=body;hx.fillRect(X+1,Y,7*Z-2,h);
+ const cy=o.top?Y+h-cap:Y,lip=hx.createLinearGradient(X-Z,0,X+8*Z,0);lip.addColorStop(0,mix2(c,'#000000',.2));lip.addColorStop(.3,mix2(c,'#ffffff',.45));lip.addColorStop(1,mix2(c,'#000000',.45));
+ hx.fillStyle='#181224';hx.fillRect(X-Z-1,cy-1,9*Z+2,cap+2);hx.fillStyle=lip;hx.fillRect(X-Z,cy,9*Z,cap)};
+ART32.gnd=(o,E)=>{const Y=o.y*Z,c=mix2(E[5],'#c8a060',.3);hx.fillStyle='#181224';hx.fillRect(0,Y-1,HW,2);hx.fillStyle=mix2('#3fae49',E[7],.2);hx.fillRect(0,Y,HW,6);hx.fillStyle=c;hx.fillRect(0,Y+6,HW,HH-Y-6);
+ hx.fillStyle=mix2(c,'#000000',.15);for(let x=-o.off*Z;x<HW;x+=24){hx.fillRect(Math.round(x),Y+8,12,4)}};
+ART32.bird=(o,E,sc)=>{const c=up4(o.s,o.r,E,null,1),a=Math.max(-.5,Math.min(.7,o.vy*.18)),cx=(o.x+2.5)*Z,cy=(o.y+2)*Z;
+ hx.save();hx.translate(Math.round(cx),Math.round(cy));hx.rotate(a);hx.globalAlpha=.25;hx.drawImage(shadeOf(c),-c.width/2+3,-c.height/2+4);hx.globalAlpha=1;hx.drawImage(c,-c.width/2,-c.height/2);hx.restore()};
+const brickArt=(k,hp,E)=>{const w=8*Z,h=3*Z,col=k==='#'?mix2(E[7],'#c8d0e0',.4):k==='2'&&hp>1?mix2(E[5],'#000000',.2):E[5];return pix(`brick|${k}|${hp}|${col}`,w+2,h+2,(x,y)=>{const gx=x-1,gy=y-1;if(gx<0||gy<0||gx>=w||gy>=h)return null;
+ if(k==='#'){if((gx===4||gx===w-5)&&(gy===4||gy===h-5))return['#ffffff',.5];return[col,gy<2?.7:gy>h-3?-.6:.1-gx/w*.3]}
+ if(k==='2'&&hp===1&&hs(gx>>1,gy>>1)>.82)return[col,-1];
+ return[col,gy<2?.6:gy>h-3?-.6:(hs(gx>>1,gy>>1)-.5)*.25+(k==='2'?(gx%8<1?-.4:0):0)]})};
+ART32.brick=(o,E)=>{const c=brickArt(o.bk,o.hp,E);hx.globalAlpha=.3;put(shadeOf(c),o.x,o.y,3,4);hx.globalAlpha=1;put(c,o.x,o.y)};
+ART32.paddle=(o,E)=>{const c=pix(`pad|${o.w}|${E[2]}`,o.w*Z+2,2*Z+2,(x,y)=>{const gx=x-1,gy=y-1;if(gx<0||gy<0||gx>=o.w*Z||gy>=2*Z)return null;const e=Math.min(gx,o.w*Z-1-gx);if(e<2&&(gy<1||gy>6))return null;return[e<4?mix2(E[2],'#ffffff',.3):E[2],gy<2?.7:gy>5?-.6:.1]});hx.globalAlpha=.3;put(shadeOf(c),o.x,o.y,3,4);hx.globalAlpha=1;put(c,o.x,o.y)};
+ART32.dball=(o,E)=>{const c=pix(`dball|${E[6]}`,10,10,(x,y)=>{const l=sph(x-5,y-5,4.6);return l==null?null:[E[6],l*1.3-.1]});hx.shadowColor=E[6];hx.shadowBlur=8;put(c,o.x,o.y);hx.shadowBlur=0};
 function drawScene32(sc){hiDrawn=true;const E=P32();(BG32[sc.bg]||bg32)(sc,E);for(const o of sc.objs)(ART32[o.k]||art32)(o,E,sc);hudBar32();if(sc.hud)sc.hud()}
 /* continuity check: shrink what an era drew for each object back to the low-res grid and compare with its sprite (IoU) */
 function contCheck(sc){const E=P32(),res={};for(const o of sc.objs){if(!o.s)continue;hx.clearRect(0,0,HW,HH);(ART32[o.k]||art32)(o,E,sc);
@@ -469,7 +519,7 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
   if(P.back()){paused=true;for(const k of['left','right','up','down','5'])up(k);beep(500,.06);syncChrome();return}g.update();if(g.over!=null)go(Result(id,Math.max(0,Math.round(g.over)),g.st?g.st():{}))},
  tap(x,y){if(paused){tapKey(y<60?'ok':'c');return true}return g.tap?g.tap(x,y):false},
  drag(x){if(!paused&&g.drag)g.drag(x)},
-  draw(){if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else g.draw();if(paused){box(4,36,56,40);ctext('DURAKLADI',40);rect(8,50,48,9);ctext('DEVAM',52,0);ctext('ÇIK',64)}}}}
+  draw(){if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}if(paused){box(4,36,56,40);ctext('DURAKLADI',40);rect(8,50,48,9);ctext('DEVAM',52,0);ctext('ÇIK',64)}}}}
 
 function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
   S.xp+=v;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
@@ -759,6 +809,10 @@ function duvar(){const o={over:null};let x=25,stuck=true,lives=3,score=0,t=0,dea
   ink('mermi');for(const b of balls)rect(b.x,b.y,2,2);
   ink('esya');for(const c of caps){frame(c.x,c.y,6,5);rect(c.x+2,c.y+1,2,3);rect(c.x+1,c.y+2,4,1)}
   hud(`B${lv+1} ${score}`+(balls.length>1?` x${balls.length}`:''),hearts(lives))};
+ o.scene=()=>{const ob=[];for(const b of br)ob.push({k:'brick',x:b.x,y:b.y,bk:b.k,hp:b.hp});
+  ob.push({k:'paddle',x,y:PY,w:pw});if(stuck&&!dead)ob.push({k:'dball',x:x+pw/2-1,y:PY-3});for(const b of balls)ob.push({k:'dball',x:b.x,y:b.y});
+  for(const c of caps)ob.push({x:c.x,y:c.y,s:['######','#.##.#','#....#','#.##.#','######'],r:4,sh:1});
+  return{bg:'night',t,objs:ob,hud:()=>{ink();if(stuck){if(banner>0){box(10,60,44,13);ctext(`BÖLÜM ${lv+1}`,64)}else if((FR>>4)&1)ctext(TOUCH?'DOKUN: AT':'BOŞLUK: AT',66)}hud(`B${lv+1} ${score}`+(balls.length>1?` x${balls.length}`:''),hearts(lives))}}};
  return o}
 
 function uzay(){const o={over:null};let sx=28,tx=null,bul=[],en=[],eb=[],boom=[],lives=3,inv=0,cd=0,t=0,score=0,spawn=30,dead=0;const sy=100;
@@ -846,6 +900,10 @@ function kanat(){const o={over:null},BX=14;let y=50,vy=0,t=0,started=false,pipes
   ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1)){spr2(skinS(BIRDS,S.bird,flap?1:0),BX,Math.round(y));if(!era().b16)px(BX+3,Math.round(y)+1,0)}
   ink();if(!started)ctext(TOUCH?'DOKUN: UÇ':'BOŞLUK: UÇ',72);
   hud(score,hearts(lives))};
+ o.scene=()=>{const ob=[];for(const p of pipes){ob.push({k:'pipe',x:p.x,y:7,h:p.gy-7,top:1});const b=p.gy+p.g;ob.push({k:'pipe',x:p.x,y:b,h:108-b})}
+  ob.push({k:'gnd',x:0,y:108,off:gnd});for(const c of coins)ob.push({k:'coin',x:c.x,y:c.y});
+  if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))ob.push({k:'bird',x:BX,y,vy,s:skinS(BIRDS,S.bird,flap?1:0),r:2,cr:1,sh:1});
+  return{bg:'sky',cam:0,t,objs:ob,hud:()=>{ink();if(!started)ctext(TOUCH?'DOKUN: UÇ':'BOŞLUK: UÇ',72);hud(score,hearts(lives))}}};
  return o}
 
 /* Kule: drop the sliding block on the stack; overhang is cut. Perfect drops grow the block back. */
@@ -869,6 +927,7 @@ function kule(){const o={over:null},BH=4,BASE=104;let st=[{x:17,w:30}],cur=null,
   ink('oyuncu');if(cur){const y=BASE-st.length*BH+C;rect(cur.x,y,cur.w,BH-1)}
   ink();if(flash&&combo>1)ctext(`TAM x${combo}`,12);
   hud(`${score}`,hearts(lives));ink('arka');text(`${lvl()} KAT`,0,9)};
+ o.bgs=()=>({cam,t});
  return o}
 
 /* Blok Yağmuru: falling block puzzle, 10 x 20 grid of 5px cells */
@@ -982,20 +1041,20 @@ function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,
  return o}
 
 const GAMES={
- yilan:{n:'Yılan',p:0,m:'swipe',d:'Kaydırarak yön ver. Yemleri ye, duvara ve kendine çarpma!',dk:'Ok tuşlarıyla yön ver. Yemleri ye, duvara ve kendine çarpma!',make:yilan},
+ yilan:{n:'Yılan',p:0,m:'swipe',d:'Kaydırarak yön ver. Yemleri ye, duvara ve kendine çarpma!',dk:'Ok tuşlarıyla yön ver. Yemleri ye, duvara ve kendine çarpma!',b32:'lawn',make:yilan},
  yaris:{n:'Yarış',p:0,m:'swipe',d:'Sola ya da sağa dokun, şerit değiştir. Arabalara çarpma!',dk:'Sol/sağ ok ile şerit değiştir. Arabalara çarpma!',make:yaris},
  top:{n:'Zıpzıp Top',p:0,m:'drag',d:'Top kendi zıplar. Parmağını sürükle, yön ver. Düşme, yükseğe çık!',dk:'Top kendi zıplar. Sol/sağ ok ile yön ver. Düşme, yükseğe çık!',h:['Parmağını sürükle, topu yönlendir','Sol/sağ ok: yön · Esc: durdur'],make:top},
- refleks:{n:'Refleks',p:0,m:'press',d:'Ekran dolunca hemen dokun. Erken dokunma! 3 tur.',dk:'Ekran dolunca boşluğa bas. Erken basma! 3 tur.',make:refleks},
- sayi:{n:'Sayı Ezberi',p:60,m:'swipe',d:'Sayıyı ezberle, sonra ekrandaki tuşlarla yaz.',dk:'Sayıyı ezberle, sonra rakamlarla aynen yaz.',make:sayi},
- duvar:{n:'Duvar Kır',p:90,m:'drag',d:'Raketi sürükle, dokun: topu at. + kapsülü top çoğaltır. Çelik kırılmaz!',dk:'Sol/sağ ok: raket. Boşluk: topu at. + kapsülü top çoğaltır. Çelik kırılmaz!',make:duvar},
+ refleks:{n:'Refleks',p:0,m:'press',d:'Ekran dolunca hemen dokun. Erken dokunma! 3 tur.',dk:'Ekran dolunca boşluğa bas. Erken basma! 3 tur.',b32:'panel',make:refleks},
+ sayi:{n:'Sayı Ezberi',p:60,m:'swipe',d:'Sayıyı ezberle, sonra ekrandaki tuşlarla yaz.',dk:'Sayıyı ezberle, sonra rakamlarla aynen yaz.',b32:'panel',make:sayi},
+ duvar:{n:'Duvar Kır',p:90,m:'drag',d:'Raketi sürükle, dokun: topu at. + kapsülü top çoğaltır. Çelik kırılmaz!',dk:'Sol/sağ ok: raket. Boşluk: topu at. + kapsülü top çoğaltır. Çelik kırılmaz!',b32:'night',make:duvar},
  uzay:{n:'Uzay Savaşı',p:120,m:'drag',d:'Gemi kendi ateş eder. Parmağını sürükle, yön ver. Vurulma!',dk:'Gemi kendi ateş eder. Sol/sağ ok ile kaç, vurulma!',h:['Parmağını sürükle, gemiyi yönlendir','Sol/sağ ok · Esc: durdur'],make:uzay},
-  kanat:{n:'Kanat',p:100,m:'press',d:'Dokun: kanat çırp. Borulara çarpma, altınları topla!',dk:'Boşluk: kanat çırp. Borulara çarpma, altınları topla!',h:['Dokun: kanat çırp','Boşluk: kanat çırp · Esc: durdur'],make:kanat},
- kule:{n:'Kule',p:80,m:'press',d:'Kayan bloğu dokunarak bırak. Taşan kısım kesilir. Tam üstüne koy, blok büyüsün!',dk:'Boşluk: bloğu bırak. Taşan kısım kesilir. Tam üstüne koy, blok büyüsün!',h:['Dokun: bloğu bırak','Boşluk: bloğu bırak · Esc: durdur'],make:kule},
- blok:{n:'Blok Yağmuru',p:140,m:'swipe',d:'Kaydır: sağa sola taşı. Dokun: döndür. Aşağı kaydır: düşür. Satır doldur!',dk:'Sol/sağ: taşı. Yukarı ya da boşluk: döndür. Aşağı: düşür.',h:['Kaydır: taşı · Dokun: döndür · Aşağı: düşür','Ok tuşları · Boşluk: döndür · Esc: durdur'],make:blok},
-  renk:{n:'Renk Kapısı',p:150,m:'drag',era:'renkli',col:1,d:'Topunla aynı renkteki kapı bölmesinden geç. Noktalı çizgi topunun rengini değiştirir!',dk:'Sol/sağ ok ile aynı renkteki bölmeden geç. Noktalı çizgi rengi değiştirir!',h:['Parmağını sürükle, aynı renge geç','Sol/sağ ok · Esc: durdur'],make:renk},
- balon:{n:'Balon Avı',p:150,m:'point',era:'renkli',col:1,d:'Sol üstte yazan renkteki balonlara dokun. Yanlış renge dokunma, hedefi kaçırma!',dk:'Ok tuşları: nişangah. Boşluk: patlat. Sadece hedef renk!',h:['Hedef renkteki balonlara dokun','Ok tuşları · Boşluk: patlat · Esc: durdur'],make:balon},
+  kanat:{n:'Kanat',p:100,m:'press',d:'Dokun: kanat çırp. Borulara çarpma, altınları topla!',dk:'Boşluk: kanat çırp. Borulara çarpma, altınları topla!',h:['Dokun: kanat çırp','Boşluk: kanat çırp · Esc: durdur'],b32:'sky',make:kanat},
+ kule:{n:'Kule',p:80,m:'press',d:'Kayan bloğu dokunarak bırak. Taşan kısım kesilir. Tam üstüne koy, blok büyüsün!',dk:'Boşluk: bloğu bırak. Taşan kısım kesilir. Tam üstüne koy, blok büyüsün!',h:['Dokun: bloğu bırak','Boşluk: bloğu bırak · Esc: durdur'],b32:'city',make:kule},
+ blok:{n:'Blok Yağmuru',p:140,m:'swipe',d:'Kaydır: sağa sola taşı. Dokun: döndür. Aşağı kaydır: düşür. Satır doldur!',dk:'Sol/sağ: taşı. Yukarı ya da boşluk: döndür. Aşağı: düşür.',h:['Kaydır: taşı · Dokun: döndür · Aşağı: düşür','Ok tuşları · Boşluk: döndür · Esc: durdur'],b32:'well',make:blok},
+  renk:{n:'Renk Kapısı',p:150,m:'drag',era:'renkli',col:1,d:'Topunla aynı renkteki kapı bölmesinden geç. Noktalı çizgi topunun rengini değiştirir!',dk:'Sol/sağ ok ile aynı renkteki bölmeden geç. Noktalı çizgi rengi değiştirir!',h:['Parmağını sürükle, aynı renge geç','Sol/sağ ok · Esc: durdur'],b32:'panel',make:renk},
+ balon:{n:'Balon Avı',p:150,m:'point',era:'renkli',col:1,d:'Sol üstte yazan renkteki balonlara dokun. Yanlış renge dokunma, hedefi kaçırma!',dk:'Ok tuşları: nişangah. Boşluk: patlat. Sadece hedef renk!',h:['Hedef renkteki balonlara dokun','Ok tuşları · Boşluk: patlat · Esc: durdur'],b32:'sky',make:balon},
   kosucu:{n:'Koşucu',p:200,m:'press',era:'b16',d:'Koşucu kendi koşar. Dokun: zıpla, basılı tut: daha yükseğe. Düşmanların üstüne bas, çukura düşme!',dk:'Boşluk: zıpla, basılı tut: daha yükseğe. Düşmanların üstüne bas!',h:['Dokun: zıpla · Basılı tut: yüksek zıpla','Boşluk: zıpla · Esc: durdur'],make:kosucu},
- catisma:{n:'Çatışma',p:160,m:'stick',d:'Sol yarı: sürükle, yürü. Sağ yarı: basılı tut, ateş. Nişan otomatik, kalpleri topla!',dk:'Ok tuşları: yürü. Boşluk: ateş. Nişan otomatik, kalpleri topla!',make:catisma}
+ catisma:{n:'Çatışma',p:160,m:'stick',d:'Sol yarı: sürükle, yürü. Sağ yarı: basılı tut, ateş. Nişan otomatik, kalpleri topla!',dk:'Ok tuşları: yürü. Boşluk: ateş. Nişan otomatik, kalpleri topla!',b32:'arena',make:catisma}
 };
 
 /* ================= loop ================= */
