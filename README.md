@@ -89,7 +89,7 @@ Each era past 32-bit brings its own game, built for what that era can do. The sh
 
 **In a browser:** open `index.html`. That's it: no server, no build step. It's made for a phone held upright; on a desktop, use the arrow keys, Space and Enter (Esc goes back).
 
-**On Android:** build the APK (below) and install it on the phone.
+**On Android:** download `BitShift.apk` from the [latest release](https://github.com/ernygen/bitshift/releases) and open it on the phone (allow installs from your browser or file manager when Android asks). Or build it yourself (below).
 
 ## Build the Android app
 

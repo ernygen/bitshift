@@ -30,7 +30,7 @@ The full trip from LCD to HD.
 - Eras screen: the XP info no longer overlaps the era list.
 - Runner frame-rate drop in the 3D eras.
 
-## [0.5.0] - 2026-12-05
+## 0.5.0 - 2026-12-05
 
 ### Added
 - **2.5D era:** tilted board, thick blocks, shadows and an era-shift animation. New game **Hopper**.
@@ -42,12 +42,10 @@ The full trip from LCD to HD.
 - English only.
 - Nine core games: Refleks, Sayı Ezberi, Renk Kapısı, Balon Avı and Blok were removed.
 
-## [0.1.0] - 2026-12-05
+## 0.1.0 - 2026-12-05
 
 ### Added
 - First version as *Sürpriz Salonu*: LCD and color games, 16-bit era, chest road, VHS effect, era-bound games and skins.
 
 [Unreleased]: https://github.com/ernygen/bitshift/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/ernygen/bitshift/compare/v0.5.0...v1.0.0
-[0.5.0]: https://github.com/ernygen/bitshift/compare/v0.1.0...v0.5.0
-[0.1.0]: https://github.com/ernygen/bitshift/releases/tag/v0.1.0
+[1.0.0]: https://github.com/ernygen/bitshift/releases/tag/v1.0.0
