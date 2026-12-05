@@ -16,7 +16,7 @@ Her alt adım bitince işaretlenir.
 - **Tempo:** sıfırdan HD'ye yaklaşık 5 saat oyun süresi. XP eşikleri son aşamada ölçümle ayarlanır.
 - **3D çizici:** kütüphane yok, el yazımı küçük bir WebGL çizici (tek dosya, çevrimdışı çalışır).
 - **Mimari:** her oyun bir nesne listesi verir (`objs()` → `{x,y,w,h,role,kind,...}`). Her çağın çizicisi bu listeyi kendi tarzında çizer.
-- **Yedek:** GitHub özel deposu (kullanıcı açacak; entegrasyonun depo oluşturma yetkisi yok). İmza anahtarları depoya girmez, kullanıcıya dosya olarak gönderildi.
+- **Yedek:** GitHub deposu ernygen/bitshift, çalışma klasörü /home/user/bitshift. İmza anahtarları depoya girmez, kullanıcıya dosya olarak gönderildi.
 
 ## Aşamalar
 - [x] 1–5: temel oyunlar, renk, 16-bit, Yolculuk (sandıklar), VHS, çağa bağlı oyunlar ve skinler
