@@ -34,7 +34,7 @@ Her alt adım bitince işaretlenir.
   - Kısa diyaloglar: ana karakter **Bit** (LCD'den kaçan piksel yaratık). Duraklar arasında 1–3 satırlık konuşmalar. Çağ atladıkça Bit'in sprite'ı da gelişir (süreklilik kuralı).
   - Turlar tablosu yerine yolculuk ilerlemesi gelir; tur rozetleri (Tourist, Marathoner, Regular) hikaye rozetlerine dönüşür.
   - Pick a game serbest oyun olarak kalır.
-- [ ] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
+- [x] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
 - [ ] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
 - [ ] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
 - [ ] **A7. Son yayın:** DEV=false, XP eşikleri (~5 saat), düşük donanım yedeği, gerçek cihaz testi
@@ -70,3 +70,14 @@ Her alt adım bitince işaretlenir.
 - Hikaye: STORY tablosu (start, çağlar, yeni oyunlar 'g:id', durak sayısı j10/j50/j100). Görülenler S.sb'de; eski oyuncular için ilk girişte sadece 'start' + son çağ gösterilir. Durak sayısı S.js.
 - Scores > Journey: durak, XP, çağ, sandık, oyun sayısı. Tur rozetleri: Tourist 10, Traveler 50, Globetrotter 150 durak (anahtarlar tur4/tur8/tur10 korunur).
 - Fontta kesme işareti (') eklendi. Test: t37 (hub akışı).
+
+### A4 notları
+- WebGL2 voksel çekirdeği (VX): instanced küpler + eğik perspektif kamera (vxCam). Zemin = 32-bit arka plan 64x112 karoya küçültülmüş (NEAREST + karo kenarı), uzak sis, sağ-alta yumuşak gölge.
+- Kimliği olan sprite'lar (o.s, ART32'si olmayanlar) aynı düşük çözünürlüklü sprite'tan voksel modele dönüşür (piksel başına küp, ortaya doğru yükselir, gözler koyu küp); önbellekli (vxModel).
+- ART32 ile çizilen parçalar (top, platform, kütük, mermi...) 32-bit gibi bir katmana çizilip 64x112'ye küçültülür ve küpe çevrilir. Sahnesiz oyunlarda LCD karesi (rol 1 hariç) doğrudan küp olur, rol 7 düz kalır.
+- Yandan bakışlı oyunlar (GAMES.sv: Bounce, Flap, Tower, Runner) tahtayı dik tutar, kamera hafif yukarıdan bakar (tilt -14°); diğerleri masa gibi yatık (tilt 30°).
+- Hub'da Bit voksel model olarak hafifçe döner (vxSolo, Q uniform'u ile ortografik dönüş).
+- WebGL2 yoksa otomatik olarak 32-bit/2.5D yoluna düşer (isVox()).
+- Yeni oyun Crate Blast (era vox, m:'swipe'): ızgarada yürü, bomba bırak, sandık kır, tüm böcekleri patlatınca seviye geçer. Güçlendiriciler: kalp (can), menzil, ekstra bomba. Kahraman Bit. Rozetler: Blockhead (Voxel çağı), Demolition (seviye 5).
+- Yol: 45000 vox, 48000 Crate Blast, 55000 800 altın. Göç S.rv=3 (vox sonrası alınmış adımları geri sarar).
+- Testler: t38 (voksel ekran görüntüleri), t39 (hub voksel Bit), t40 (Crate Blast oynanış), t36'ya vox eklendi.
