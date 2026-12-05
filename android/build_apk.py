@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds Sürpriz Salonu as an Android APK without the Android SDK.
+"""Builds BitShift as an Android APK without the Android SDK.
 
 Hand-writes classes.dex (a WebView activity), the binary manifest, a tiny
 resources.arsc with the launcher icon, zips with alignment and signs with
@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa, padding
 
 PKG = 'com.surpriz.salonu'
 ACT = PKG + '.MainActivity'
-LABEL = 'Sürpriz Salonu'
+LABEL = 'BitShift'
 VERSION_CODE, VERSION_NAME = 2, '1.1'
 
 def u8(v): return struct.pack('<B', v)

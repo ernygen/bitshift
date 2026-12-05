@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Sürpriz Salonu</title>
+<title>BitShift</title>
 <style>
 /* VOICE: nostalgic, playful, nothing but the old monochrome screen
    IDEA: an early-2000s phone LCD turned upright and blown up to fill a phone held in portrait
@@ -484,7 +484,7 @@ function Standby(){return{noBack:true,update(){if(P.ok()||P.a()||P.u()||P.d())go
  const d=new Date();ctext(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),1);
  spr(['#.#.#','.###.','..#..','..#..'],0,0);rect(58,1,5,4);frame(57,0,7,6);
  for(let i=0;i<4;i++){rect(0,72-i*8,1+i,6);rect(W-1-i,72-i*8,1+i,6)}
- ctext('SÜRPRİZ',12,1,2);ctext('SALONU',26,1,2);
+ ctext('BIT',12,1,2);ctext('SHIFT',26,1,2);
  const b=(FR>>4)&1;spr(['.##....##.','#..#..#..#','#...##...#','.###..###.'],27,44-b);rect(16,50-b,32,7);rect(30,50-b,4,7,0);frame(18,58,28,22);rect(30,58,4,22);
  ctext(`¤ ${S.gold} ALTIN`,84);xpBar(92,40);ctext(era().n.toLocaleUpperCase('tr'),99);softkey((FR>>4)&1?(TOUCH?'Dokun':'Enter'):DEV?'TEST MODU':'')}}}
 
@@ -607,7 +607,7 @@ function EraShift(e,done){let t=0;const nm=e.n.toLocaleUpperCase('tr');return{no
  update(){t++;if(t===1)for(let i=0;i<5;i++)setTimeout(()=>beep(900-i*140,.08,'sawtooth'),i*70);
   if(t===34){S.era=e.id;save();applySkin()}if(t===40)playMel(S.tone);if(t>80&&(P.ok()||P.a()))done()},
  tap(){if(t>80)tapKey('ok');return true},
- draw(){if(t<34){ctext('SÜRPRİZ',30,1,2);ctext('SALONU',44,1,2);const p=t/34;for(let i=0;i<W*H;i++)if(NZ[i]<p*.9)buf[i]=NZ[(i*7)%(W*H)]<.5?1:0}
+ draw(){if(t<34){ctext('BIT',30,1,2);ctext('SHIFT',44,1,2);const p=t/34;for(let i=0;i<W*H;i++)if(NZ[i]<p*.9)buf[i]=NZ[(i*7)%(W*H)]<.5?1:0}
   else{const p=Math.min(1,(t-34)/40);ctext('YENİ ÇAĞ',30);ctext(nm,44,1,tw(nm)*2<62?2:1);for(let i=0;i<5;i++){INK=2+i;rect(12+i*9,66,7,7)}INK=1;
    for(let i=0;i<W*H;i++)if(NZ[i]>p)buf[i]=NZ[(i*13)%(W*H)]<.08?1:0;ink();if(t>80)softkey(TOUCH?'Dokun':'Enter')}}}}
 const Journey=(sel=Math.min(ROAD.length-1,S.rd||0))=>{const L=List(()=>`Yolculuk ${kfmt(S.xp)}`,()=>ROAD.map((s,i)=>i<(S.rd||0)?{t:roadName(s),r:'+'}:i===(S.rd||0)?{t:'SANDIK',r:kfmt(s.xp)}:{t:'? ? ?',r:kfmt(s.xp)}),

@@ -1,4 +1,6 @@
-# Sürpriz Salonu: Yol Haritası
+# BitShift: Yol Haritası
+
+(Eski adı Sürpriz Salonu. Kayıt anahtarı `surpriz-salonu-3310` ve paket adı `com.surpriz.salonu` bilerek değiştirilmedi: kayıtlar korunur, APK eski kurulumun üstüne yüklenir.)
 
 Bu dosya, oturum özetlense ya da kesilse bile kaldığım yerden devam edebilmem için kalıcı hafızadır.
 Her alt adım bitince işaretlenir.
