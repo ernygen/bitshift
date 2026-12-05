@@ -28,6 +28,11 @@ Her alt adım bitince işaretlenir.
 - [x] **A1. Mimari:** nesne listesi arayüzü, çağ çizici tablosu, küçültme testi; Yarış 32-bit'te üstten görünüme döner, Koşucu 16-bit kimliğine bağlanır
 - [x] **A2. (6B)** Kalan oyunların 32-bit çizimi
 - [ ] **A3. 2.5D çağı:** eğik perspektifli zemin, katmanlı derinlik, yeni oyun, çağ geçiş animasyonu
+- [ ] **A3.5 Journey (hikaye modu):** Random Tour ana menüden kalkar, yerine Journey gelir.
+  - İlerleme puanla (XP) olur, mevcut sandık yolu korunur. Sıradaki oyunu hikaye seçer ("Next stop: Flap"), oynanan oyunun XP'si yolu ilerletir.
+  - Kısa diyaloglar: ana karakter **Bit** (LCD'den kaçan piksel yaratık). Duraklar arasında 1–3 satırlık konuşmalar. Çağ atladıkça Bit'in sprite'ı da gelişir (süreklilik kuralı).
+  - Turlar tablosu yerine yolculuk ilerlemesi gelir; tur rozetleri (Tourist, Marathoner, Regular) hikaye rozetlerine dönüşür.
+  - Pick a game serbest oyun olarak kalır.
 - [ ] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
 - [ ] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
 - [ ] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
