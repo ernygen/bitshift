@@ -1,0 +1,16 @@
+name: Idea
+description: A new game, skin, era detail or anything else
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would it look like and how would it play with one thumb?
+    validations:
+      required: true
+  - type: textarea
+    id: era
+    attributes:
+      label: Which era does it belong to?
+      description: New games arrive with an era. Skins can be bound to one too.

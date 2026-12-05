@@ -123,3 +123,6 @@ Her alt adım bitince işaretlenir.
 - Görseller `docs/media/`; üretim betikleri git dışı `brag-output/work/` içinde (cap.js, compose.py, music.py, shots.js, mkmedia.py).
 - `tools/check_repo.py` (bağlantılar, anahtar dosyası, tek dosya kuralı) ve `tools/smoke.js` (13 oyun × 8 çağ, hata/OVF yok); `.github/workflows/check.yml` her push'ta ikisini çalıştırır.
 - Lisans: MIT (kullanıcı kararı).
+- Repo herkese açık (kullanıcı yaptı). v1.0.0 release'i APK ile yayında (kullanıcı web'den oluşturdu).
+- Pages'e hazır: `.nojekyll`, index.html'de og/twitter meta (görsel `docs/media/social.png`), README'de "Play in your browser" (ernygen.github.io/bitshift) ve "Download for Android" (releases/latest) linkleri. Issue şablonları + dependabot (actions).
+- Bu oturum release, ayar, etiket ve Pages API'lerine yazamaz; bunları kullanıcı yapar.
