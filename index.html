@@ -403,7 +403,7 @@ ART32.dball=(o,E)=>{const c=pix(`dball|${E[6]}`,10,10,(x,y)=>{const l=sph(x-5,y-
    Game logic stays 2D. The board is seen through a tilted perspective camera (WebGL2). Sprites with an identity (o.s) become
    voxel models extruded from the same low-res sprite (one cube per pixel, taller toward the middle); other pieces are drawn the
    32-bit way into a layer that is shrunk back to the 64x112 grid and turned into cubes. The floor is the 32-bit backdrop, tiled. */
-const VX={gl:null,fail:false,drawn:false,ok(){return this.gl?true:this.fail?false:vxInit()},n:0,inst:new Float32Array(7*4096)};
+const VX={slow:0,gl:null,fail:false,drawn:false,ok(){return this.gl?true:this.fail?false:vxInit()},n:0,inst:new Float32Array(7*4096)};
 const isVox=()=>!!era().vox&&is32()&&VX.ok();
 function vxInit(){try{const c=document.createElement('canvas');c.width=HW*2;c.height=HH*2;
   const gl=c.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true});if(!gl)throw 0;
@@ -445,7 +445,7 @@ b*=1.-out_*.25;o=vec4(mix(b,F,fg*fg*.5),1.);}`);
   const U=(p,n)=>gl.getUniformLocation(p,n);
   Object.assign(VX,{PROJ,gl,cv:c,cubeP,floorP,vao,fvao,ib,tex,uC:{K:U(cubeP,'K'),SC:U(cubeP,'SC'),F:U(cubeP,'F'),SH:U(cubeP,'SH'),FS:U(cubeP,'FS'),Q:U(cubeP,'Q')},uF:{K:U(floorP,'K'),SC:U(floorP,'SC'),F:U(floorP,'F'),T:U(floorP,'T'),FS:U(floorP,'FS'),LP:U(floorP,'LP'),Q:U(floorP,'Q'),MV:U(floorP,'MV')}});
   /* hi-res canvases: floor backdrop + piece layer, and their 64x112 shrinks */
-  [VX.fc,VX.fx]=mkc(HW,HH);[VX.lc,VX.lx]=mkc(HW,HH);[VX.sc,VX.sx]=mkc(W,H);[VX.qc,VX.qx]=mkc(W,H);VX.sx.imageSmoothingEnabled=true;VX.qx.imageSmoothingEnabled=true;VX.sx.imageSmoothingQuality='high';VX.qx.imageSmoothingQuality='high';
+  [VX.fc,VX.fx]=mkc(HW,HH);{const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};[VX.lc,VX.lx]=mk(W,H);VX.lx.imageSmoothingEnabled=true;VX.lx.imageSmoothingQuality='high';[VX.qc,VX.qx]=mk(W,H)}[VX.mc,VX.mx]=mkc(HW/2,HH/2);VX.mx.imageSmoothingEnabled=true;[VX.sc,VX.sx]=mkc(W,H);VX.sx.imageSmoothingEnabled=true;VX.qx.imageSmoothingEnabled=true;VX.sx.imageSmoothingQuality='high';VX.qx.imageSmoothingQuality='high';
   return true}catch(e){VX.fail=true;console.log('voxel off',e);return false}}
 /* camera: board tilted by phi, bottom edge spans the screen, far edge at row `top` */
 function vxCam(sv){const e=era(),ph=(sv?e.svt||-14:e.tilt||30)*Math.PI/180,s=Math.sin(ph),c=Math.cos(ph),as=Math.abs(s),T=sv?9:e.ctop||24,B=112,D=56*as*(B-T)/(112*c-(B-T)),f=D-56*as;return[f,D,B-f*56*c/(D-56*s),s,c]}
@@ -458,48 +458,50 @@ function vxDist(m,w,h){const d=new Uint8Array(w*h);for(let i=0;i<w*h;i++)d[i]=m[
  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!d[i])continue;d[i]=Math.min(d[i],x<w-1?d[i+1]+1:1,y<h-1?d[i+w]+1:1)}return d}
 const vxH=d=>.9+1.1*Math.min(d,3);
 /* voxel model of a low-res sprite (cached): [x,y,h,r,g,b]* */
-function vxModel(s,base,E,c){const key=`vx|${s.join('/')}|${base}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
+function vxModel(s,base,E,c){if(s.__E!==E){s.__E=E;s.__m={}}const k2=`v${base}${c||''}`;if(s.__m[k2])return s.__m[k2];const key=`vx|${s.join('/')}|${base}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
  const{g,w,h}=roleGrid(s,base),d=vxDist(g,w,h),out=[],col=k=>k===EYE?'#1a1424':k===base&&c?c:FIXN[k]||E[k]||E[1];
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=g[y*w+x];if(!k)continue;out.push([x,y,vxH(d[y*w+x]),...vxRGB(col(k))])}SPC.set(key,out);return out}
-function vxBegin(E){VX.n=0;hx=VX.fx;hx.clearRect(0,0,HW,HH)}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=g[y*w+x];if(!k)continue;out.push([x,y,vxH(d[y*w+x]),...vxRGB(col(k))])}SPC.set(key,out);s.__m[k2]=out;return out}
+function vxBegin(E){VX.n=0;if(VX.d3side){hx=hc.getContext('2d');return}hx=VX.fx;hx.clearRect(0,0,HW,HH)}
 /* bg drawn -> switch to the piece layer */
-function vxPieces(){hx=VX.lx;hx.clearRect(0,0,HW,HH)}
+function vxPieces(){hx=VX.lx;hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,W,H);hx.setTransform(1/Z,0,0,1/Z,0,0);VX.lite=true}
 /* sp: objects that become voxel models; grid: {role grid from the LCD frame} or null (use the piece layer) */
-function vxEnd(E,sp,grid,sv){hx=hc.getContext('2d');const sq=VX.sx,qq=VX.qx,LP=isLP(),lo=[];if(LP){lpInit();LPB.n=0}
+function vxEnd(E,sp,grid,sv){hx=hc.getContext('2d');const sq=VX.sx,LP=VX.lpf,lo=[];VX.lite=false;if(LP){lpInit();LPB.n=0}
  /* floor: shrink the backdrop to the 64x112 grid */
- sq.globalCompositeOperation='source-over';sq.clearRect(0,0,W,H);sq.drawImage(VX.fc,0,0,W,H);
+ if(!LP){sq.globalCompositeOperation='source-over';sq.clearRect(0,0,W,H);sq.drawImage(VX.fc,0,0,W,H)}
  /* pieces */
  const foot=[];
  if(grid&&LP){const{g,c}=grid,m=g.map(k=>k&&k!==7?1:0),m7=g.map(k=>k===7?1:0),d=vxDist(m,W,H),hc_=new Float32Array(W*H),cols=[];
   for(let i=0;i<W*H;i++){hc_[i]=lpHc(d[i]);cols.push(g[i]?c[g[i]]:null);if(m[i])foot.push(i%W,i/W|0)}lpField(lo,m,hc_,cols,W,H);lpField(lo,m7,hc_.fill(.3),cols,W,H,0,0,1)}
- else if(!grid&&LP){qq.clearRect(0,0,W,H);qq.drawImage(VX.lc,0,0,W,H);const px_=qq.getImageData(0,0,W,H).data,m=new Uint8Array(W*H),cols=[];for(let i=0;i<W*H;i++){const a=px_[i*4+3];if(a>110){m[i]=1;foot.push(i%W,i/W|0)}cols.push(a>110?[px_[i*4]/a,px_[i*4+1]/a,px_[i*4+2]/a]:null)}
+ else if(!grid&&LP){const px_=VX.lx.getImageData(0,0,W,H).data,m=new Uint8Array(W*H),cols=[];for(let i=0;i<W*H;i++){const a=px_[i*4+3];if(a>110){m[i]=1;foot.push(i%W,i/W|0)}cols.push(a>110?[px_[i*4]/a,px_[i*4+1]/a,px_[i*4+2]/a]:null)}
   const d=vxDist(m,W,H),hc_=new Float32Array(W*H);for(let i=0;i<W*H;i++)hc_[i]=lpHc(d[i]);lpField(lo,m,hc_,cols,W,H)}
  else if(grid){const{g,c}=grid,d=vxDist(g.map(k=>k&&k!==7?1:0),W,H);for(let i=0;i<W*H;i++){const k=g[i];if(!k)continue;const x=i%W,y=i/W|0,fl=k===7;vxPush(x,y,0,fl?.35:vxH(d[i]),...c[k]);if(!fl)foot.push(x,y)}}
- else{qq.clearRect(0,0,W,H);qq.drawImage(VX.lc,0,0,W,H);const px_=qq.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(px_[i*4+3]>110)m[i]=1;const d=vxDist(m,W,H);
+ else{const px_=VX.lx.getImageData(0,0,W,H).data,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(px_[i*4+3]>110)m[i]=1;const d=vxDist(m,W,H);
   for(let i=0;i<W*H;i++){if(!m[i])continue;const a=px_[i*4+3]/255,x=i%W,y=i/W|0;vxPush(x,y,0,vxH(d[i]),px_[i*4]/255/a,px_[i*4+1]/255/a,px_[i*4+2]/255/a);foot.push(x,y)}}
  if(LP)lpAdd(lo,0,0);
  for(const o of sp){const md=vxModel(o.s,o.r||1,E,o.c),z=o.z||0;if(LP){lpAdd(lpModel(o.s,o.r||1,E,o.c),o.x,o.y);for(const v of md)foot.push(o.x+v[0],o.y+v[1]);continue}for(const v of md){vxPush(o.x+v[0],o.y+v[1],z,v[2],v[3],v[4],v[5]);foot.push(o.x+v[0],o.y+v[1])}}
  /* soft shadows toward the bottom right */
- if(LP){const f_=VX.fx;f_.fillStyle='rgba(10,6,24,.26)';for(let i=0;i<foot.length;i+=2)f_.fillRect(Math.round((foot[i]+1.3)*Z),Math.round((foot[i+1]+1.8)*Z),Z,Z)}
+ if(LP&&!VX.d3side){const f_=VX.fx;f_.fillStyle='rgba(10,6,24,.26)';for(let i=0;i<foot.length;i+=2)f_.fillRect(Math.round((foot[i]+1.3)*Z),Math.round((foot[i+1]+1.8)*Z),Z,Z)}
  else{sq.fillStyle='rgba(10,6,24,.3)';for(let i=0;i<foot.length;i+=2)sq.fillRect(foot[i]+1.2,foot[i+1]+1.6,1,1)}
  /* draw */
  const gl=VX.gl,[f,D,cy,s,c]=vxCam(sv),fs=sv?.25:1,F=vxRGB(E.bg2||E.bg);gl.viewport(0,0,VX.cv.width,VX.cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- gl.useProgram(VX.floorP);gl.uniform4f(VX.uF.K,f,D,cy,0);gl.uniform2f(VX.uF.SC,s,c);gl.uniform3f(VX.uF.F,...F);gl.uniform1f(VX.uF.FS,fs);gl.uniform1f(VX.uF.LP,LP?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,VX.tex);const flt=LP?gl.LINEAR:gl.NEAREST;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,flt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,flt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,LP?VX.fc:VX.sc);gl.uniform1i(VX.uF.T,0);
+ gl.useProgram(VX.floorP);gl.uniform4f(VX.uF.K,f,D,cy,0);gl.uniform2f(VX.uF.SC,s,c);gl.uniform3f(VX.uF.F,...F);gl.uniform1f(VX.uF.FS,fs);gl.uniform1f(VX.uF.LP,LP?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,VX.tex);const flt=LP?gl.LINEAR:gl.NEAREST;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,flt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,flt);if(!VX.d3side){if(LP){VX.mx.clearRect(0,0,HW/2,HH/2);VX.mx.drawImage(VX.fc,0,0,HW/2,HH/2)}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,LP?VX.mc:VX.sc)}gl.uniform1i(VX.uF.T,0);
  gl.uniform4f(VX.uF.Q,0,0,0,VX.d3?2:0);if(VX.d3)gl.uniformMatrix4fv(VX.uF.MV,false,VX.d3);if(!VX.d3side){gl.bindVertexArray(VX.d3?VX.bvao:VX.fvao);gl.drawArrays(gl.TRIANGLES,0,6)}
  if(LP)lpDraw([f,D,cy,s,c],F,fs,VX.d3?[0,0,0,2]:null);
  else if(VX.n){gl.useProgram(VX.cubeP);gl.uniform4f(VX.uC.K,f,D,cy,0);gl.uniform2f(VX.uC.SC,s,c);gl.uniform3f(VX.uC.F,...F);gl.uniform1f(VX.uC.FS,fs);gl.uniform1fv(VX.uC.SH,sv?VSH.sv:VSH.fl);gl.uniform4f(VX.uC.Q,0,0,0,0);gl.bindVertexArray(VX.vao);gl.bindBuffer(gl.ARRAY_BUFFER,VX.ib);gl.bufferData(gl.ARRAY_BUFFER,VX.inst.subarray(0,VX.n*7),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,30,VX.n)}
  gl.bindVertexArray(null);
  /* sky behind the board, then the voxel picture is laid over it in render() */
- if(VX.d3side){hx.drawImage(VX.fc,0,0)}else{const gr=hx.createLinearGradient(0,0,0,HH*(VX.d3?.5:.4));gr.addColorStop(0,mix2(E.bg,'#000000',.3));gr.addColorStop(1,E.bg2||E.bg);hx.fillStyle=gr;hx.fillRect(0,0,HW,HH)}hiDrawn=true;VX.drawn=true}
+ if(VX.d3side){}else{const gr=hx.createLinearGradient(0,0,0,HH*(VX.d3?.5:.4));gr.addColorStop(0,mix2(E.bg,'#000000',.3));gr.addColorStop(1,E.bg2||E.bg);hx.fillStyle=gr;hx.fillRect(0,0,HW,HH)}hiDrawn=true;VX.drawn=true}
 /* voxel models alone (no floor) over whatever the page drew, e.g. Bit in the journey hub */
-function vxSolo(sp,E,yaw=0){if(isLP())return lpSolo(sp,E,yaw);VX.n=0;for(const o of sp){const md=vxModel(o.s,o.r||1,E,o.c);for(const v of md)vxPush(o.x+v[0],o.y+v[1],0,v[2],v[3],v[4],v[5])}
+function vxSolo(sp,E,yaw=0){VX.hdf=isHD();VX.lpf=isLP();if(VX.lpf)return lpSolo(sp,E,yaw);VX.n=0;for(const o of sp){const md=vxModel(o.s,o.r||1,E,o.c);for(const v of md)vxPush(o.x+v[0],o.y+v[1],0,v[2],v[3],v[4],v[5])}
  const gl=VX.gl,[f,D,cy,s,c]=vxCam(1);gl.viewport(0,0,VX.cv.width,VX.cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.useProgram(VX.cubeP);gl.uniform4f(VX.uC.K,f,D,cy,0);gl.uniform2f(VX.uC.SC,s,c);gl.uniform3f(VX.uC.F,0,0,0);gl.uniform1f(VX.uC.FS,0);gl.uniform1fv(VX.uC.SH,VSH.sv);const o0=sp[0],m0=vxModel(o0.s,o0.r||1,E,o0.c);gl.uniform4f(VX.uC.Q,o0.x+Math.max(...m0.map(v=>v[0]+1))/2,o0.y+Math.max(...m0.map(v=>v[1]+1))/2,yaw,1);gl.bindVertexArray(VX.vao);gl.bindBuffer(gl.ARRAY_BUFFER,VX.ib);gl.bufferData(gl.ARRAY_BUFFER,VX.inst.subarray(0,VX.n*7),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,30,VX.n);gl.bindVertexArray(null);VX.drawn=true;VX.nohud=true}
 function lpSolo(sp,E,yaw){lpInit();LPB.n=0;const o0=sp[0];for(const o of sp)lpAdd(lpModel(o.s,o.r||1,E,o.c),o.x,o.y);const m0=vxModel(o0.s,o0.r||1,E,o0.c),gl=VX.gl;
  gl.viewport(0,0,VX.cv.width,VX.cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  lpDraw(vxCam(1),[0,0,0],0,[o0.x+Math.max(...m0.map(v=>v[0]+1))/2,o0.y+Math.max(...m0.map(v=>v[1]+1))/2,yaw,1]);VX.drawn=true;VX.nohud=true}
 /* one game frame in the voxel era */
-function voxFrame(g,id){const E=P32(),sv=GAMES[id].sv,d3=isHD()&&GAMES[id].d3;VX.d3=d3?hdMatrix(id,g):null;VX.d3side=d3==='side';vxBegin(E);
+/* slow phone: if frames keep taking too long, render the 3D picture at half resolution */
+function vxPace(){const n=performance.now(),d=n-(VX.lt||n);VX.lt=n;if(d>0&&d<200){VX.ft=(VX.ft||16)*.95+d*.05;if(VX.ft>21&&VX.cv.width>HW&&++VX.slow>90){VX.cv.width=HW;VX.cv.height=HH}else if(VX.ft<=21)VX.slow=0}}
+function voxFrame(g,id){vxPace();VX.hdf=isHD();VX.lpf=isLP();const E=P32(),sv=GAMES[id].sv,d3=VX.hdf&&GAMES[id].d3;VX.d3=d3?hdMatrix(id,g):null;VX.d3side=d3==='side';vxBegin(E);
  if(g.scene){const sc=g.scene();(BG32[sc.bg]||bg32)(sc,E);vxPieces();const sp=[];for(const o of sc.objs){if(o.s&&!ART32[o.k])sp.push(o);else(ART32[o.k]||art32)(o,E,sc)}vxEnd(E,sp,null,sv);if(sc.hud)sc.hud()}
  else{g.draw();(BG32[GAMES[id].b32]||bg32)(g.bgs?g.bgs():{t:FR,cam:0},E);const gr=new Uint8Array(W*H),cols={};
   for(let i=7*W;i<W*H;i++)if(buf[i]&&role[i]!==1){gr[i]=role[i];buf[i]=0}for(const k of[2,3,4,5,6,7])cols[k]=vxRGB(E[k]||E[1]);vxEnd(E,[],{g:gr,c:cols},sv)}}
@@ -513,7 +515,7 @@ function lpTri(out,a,b,c,col,hx_,hy,hz){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-
  const sh=.52+.6*Math.max(0,nx*LPL[0]+ny*LPL[1]+nz*LPL[2]);for(const p of[a,b,c])out.push(p[0],p[1],p[2],col[0]*sh,col[1]*sh,col[2]*sh)}
 const lpHc=d=>1+.9*Math.min(d,3);
 /* m: occupancy, hc: cell heights, cols: rgb per cell; vertices at (ox+i, oy+j) */
-function lpField(out,m,hc,cols,w,h,ox=0,oy=0,flat=0){const occ=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y*w+x],W1=w+1,ch=new Float32Array(W1*(h+1)),sm=isHD()&&!flat;
+function lpField(out,m,hc,cols,w,h,ox=0,oy=0,flat=0){const occ=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y*w+x],W1=w+1,ch=new Float32Array(W1*(h+1)),sm=VX.hdf&&!flat,CN=sm?new Array(W1*(h+1)):null,cnorm=(i,j)=>{const H_=(a,b)=>a<0||b<0||a>w||b>h?0:ch[b*W1+a],x=-(H_(i+1,j)-H_(i-1,j))*.5,y=-(H_(i,j+1)-H_(i,j-1))*.5,l=Math.hypot(x,y,1);return[x/l,y/l,1/l]};
  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){let s=0,n=0,e=false;for(const[dx,dy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const x=i+dx,y=j+dy;if(occ(x,y)){s+=hc[y*w+x];n++}else e=true}
   ch[j*W1+i]=!n?0:flat?s/n:e?.3+.35*s/n:s/n}
  const V=(i,j)=>[ox+i,oy+j,ch[j*W1+i]],B=(p)=>[p[0],p[1],0];
@@ -521,16 +523,16 @@ function lpField(out,m,hc,cols,w,h,ox=0,oy=0,flat=0){const occ=(x,y)=>x>=0&&y>=0
   /* corners clockwise: TL TR BR BL; an outer corner of the silhouette is cut */
   const cut=[!occ(x-1,y)&&!occ(x,y-1)&&!occ(x-1,y-1),!occ(x+1,y)&&!occ(x,y-1)&&!occ(x+1,y-1),!occ(x+1,y)&&!occ(x,y+1)&&!occ(x+1,y+1),!occ(x-1,y)&&!occ(x,y+1)&&!occ(x-1,y+1)],nc=cut.filter(Boolean).length;
   const C=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],keep=nc===1&&!flat?C.filter((_,k)=>!cut[k]):C,P=keep.map(([i,j])=>V(i,j));
-  const NS=sm?keep.map(([i,j])=>{const H_=(a,b)=>a<0||b<0||a>w||b>h?0:ch[b*W1+a];return v3.norm([-(H_(i+1,j)-H_(i-1,j))*.5,-(H_(i,j+1)-H_(i,j-1))*.5,1])}):null,T=(a,b,c)=>sm?lpTriS(out,P[a],P[b],P[c],col,NS[a],NS[b],NS[c]):lpTri(out,P[a],P[b],P[c],col,0,0,1);
+  const NS=sm?keep.map(([i,j])=>CN[j*W1+i]||(CN[j*W1+i]=cnorm(i,j))):null,T=(a,b,c)=>sm?lpTriS(out,P[a],P[b],P[c],col,NS[a],NS[b],NS[c]):lpTri(out,P[a],P[b],P[c],col,0,0,1);
   if(P.length===4){if((x+y)&1){T(0,1,2);T(0,2,3)}else{T(0,1,3);T(1,2,3)}}else T(0,1,2);
   /* walls on the outline */
   const cx=x+.5,cy=y+.5;for(let k=0;k<keep.length;k++){const a=keep[k],b=keep[(k+1)%keep.length],diag=a[0]!==b[0]&&a[1]!==b[1];let wall=diag;
    if(!diag){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=Math.sign(mx-cx)*(mx!==cx),ny=Math.sign(my-cy)*(my!==cy);wall=!occ(x+nx,y+ny)}
    if(!wall)continue;const pa=V(...a),pb=V(...b),hx_=(a[0]+b[0])/2-cx,hy=(a[1]+b[1])/2-cy;lpTri(out,pa,pb,B(pb),col,hx_,hy,0);lpTri(out,pa,B(pb),B(pa),col,hx_,hy,0)}}}
 /* cached mesh of a low-res sprite, local coordinates */
-function lpModel(s,base,E,c){const key=`lp${isHD()?'h':''}|${s.join('/')}|${base}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
+function lpModel(s,base,E,c){if(s.__E!==E){s.__E=E;s.__m={}}const k2=`l${VX.hdf?1:0}${base}${c||''}`;if(s.__m[k2])return s.__m[k2];const key=`lp${VX.hdf?'h':''}|${s.join('/')}|${base}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
  const{g,w,h}=roleGrid(s,base),d=vxDist(g,w,h),hc=new Float32Array(w*h),cols=[],col=k=>k===EYE?'#1a1424':k===base&&c?c:FIXN[k]||E[k]||E[1];
- for(let i=0;i<w*h;i++){hc[i]=lpHc(d[i]);cols.push(g[i]?vxRGB(col(g[i])):null)}const out=[];lpField(out,g,hc,cols,w,h);const a=new Float32Array(out);SPC.set(key,a);return a}
+ for(let i=0;i<w*h;i++){hc[i]=lpHc(d[i]);cols.push(g[i]?vxRGB(col(g[i])):null)}const out=[];lpField(out,g,hc,cols,w,h);const a=new Float32Array(out);SPC.set(key,a);s.__m[k2]=a;return a}
 const LPB={a:new Float32Array(6*30000),n:0};
 function lpAdd(src,ox,oy){const need=LPB.n+src.length;if(need>LPB.a.length){const b=new Float32Array(need*2);b.set(LPB.a.subarray(0,LPB.n));LPB.a=b}
  const A=LPB.a;let o=LPB.n;for(let i=0;i<src.length;i+=6){A[o]=src[i]+ox;A[o+1]=src[i+1]+oy;A[o+2]=src[i+2];A[o+3]=src[i+3];A[o+4]=src[i+4];A[o+5]=src[i+5];o+=6}LPB.n=o}
@@ -568,8 +570,9 @@ function hdMatrix(id,g){const B=GAMES[id].d3==='side'?HDB.side:HDB.flat,fc=g.foc
  return m4.mul(m4.mul(m4.persp(1.08,HW/HH,.5,400),m4.look(HDS.e,HDS.t)),B)}
 /* smooth top surfaces: light per vertex from the height-field normal, plus a soft highlight */
 const HDH=v3.norm([LPL[0],LPL[1]+.55,LPL[2]+.83]);
-function lpTriS(out,a,b,c,col,na,nb,nc){for(const[p,n]of[[a,na],[b,nb],[c,nc]]){const d=.5+.6*Math.max(0,n[0]*LPL[0]+n[1]*LPL[1]+n[2]*LPL[2]),sp=Math.pow(Math.max(0,v3.dot(n,HDH)),22)*.28;
- out.push(p[0],p[1],p[2],Math.min(1,col[0]*d+sp),Math.min(1,col[1]*d+sp),Math.min(1,col[2]*d+sp))}}
+function lpV(out,p,n,col){if(!n.c){const d=.5+.6*Math.max(0,n[0]*LPL[0]+n[1]*LPL[1]+n[2]*LPL[2]),h=Math.max(0,n[0]*HDH[0]+n[1]*HDH[1]+n[2]*HDH[2]);n.c=[d,Math.pow(h,22)*.28]}const d=n.c[0],sp=n.c[1];
+ out.push(p[0],p[1],p[2],Math.min(1,col[0]*d+sp),Math.min(1,col[1]*d+sp),Math.min(1,col[2]*d+sp))}
+function lpTriS(out,a,b,c,col,na,nb,nc){lpV(out,a,na,col);lpV(out,b,nb,col);lpV(out,c,nc,col)}
 /* Hopper look */
 BG32.hopper=(sc,E)=>{hx.fillStyle=mix2('#3a9a3a',E[7],.3);hx.fillRect(0,0,HW,HH);
  for(const L of sc.lanes){const y=Math.round(L.y*Z),h=8*Z;
@@ -600,7 +603,7 @@ ART32.boom=(o,E)=>{const k=10-o.t,cx=o.x*Z,cy=o.y*Z;hx.globalAlpha=o.t/10;hx.str
  for(let a=0;a<10;a++){const an=a*.628+o.x,d=k*4+((a*7)%5);hx.fillStyle=a%2?E[6]:E[4];hx.fillRect(Math.round(cx+Math.cos(an)*d),Math.round(cy+Math.sin(an)*d),4,4)}hx.globalAlpha=1};
 ART32.squash=(o,E)=>{const c=up4(o.sp,o.r,E);hx.drawImage(c,Math.round(o.x*Z)-1,Math.round((o.y+3)*Z),c.width,8)};
 ART32.ground=(o,E)=>{const sx_=Math.round(o.x*Z),w=o.w*Z,gy=o.y*Z;if(sx_>HW||sx_+w<0)return;const grass=mix2(E[5],'#3fae49',.65);
- hx.fillStyle=E[5];hx.fillRect(sx_,gy,w,HH-gy);hx.fillStyle=mix2(E[5],'#000000',.2);for(let yy=gy+10;yy<HH;yy+=8)for(let xx=0;xx<w;xx+=8)if(hs(Math.floor((o.wx*Z+xx)/8),yy>>3)>.75)hx.fillRect(sx_+xx+2,yy,4,4);
+ hx.fillStyle=E[5];hx.fillRect(sx_,gy,w,HH-gy);hx.fillStyle=mix2(E[5],'#000000',.2);if(!VX.lite)for(let yy=gy+10;yy<HH;yy+=8)for(let xx=0;xx<w;xx+=8)if(hs(Math.floor((o.wx*Z+xx)/8),yy>>3)>.75)hx.fillRect(sx_+xx+2,yy,4,4);
  hx.fillStyle=grass;hx.fillRect(sx_,gy-2,w,8);hx.fillStyle=mix2(grass,'#ffffff',.3);hx.fillRect(sx_,gy-2,w,2);hx.fillStyle=mix2(grass,'#000000',.3);for(let xx=0;xx<w;xx+=6)hx.fillRect(sx_+xx,gy+6,3,2+(hs(o.wx+xx,1)>.5?2:0))};
 ART32.ledge=(o,E)=>{const sx_=Math.round(o.x*Z),w=o.w*Z;if(sx_>HW||sx_+w<0)return;put(platArt('n',o.w,E),o.x,o.y);hx.fillStyle=mix2(E[5],'#000000',.35);hx.fillRect(sx_+6,o.y*Z+9,3,10);hx.fillRect(sx_+w-9,o.y*Z+9,3,10)};
 /* ---- backdrops ---- */

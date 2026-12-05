@@ -103,3 +103,9 @@ Her alt adım bitince işaretlenir.
 - Yeni oyun Puck Duel (era hd, m:'drag'): makineye karşı hava hokeyi; gol 100×seviye, her 3 golde rakip hızlanır, kaçan gol can götürür, gollerden sonra masada kalp çıkabilir. Rozetler: Future Proof (çağ), Hat Trick (10 gol).
 - Yol: 90000 hd, 94000 Puck Duel, 105000 2000 altın.
 - Test: t45 (Puck bot + dokunma eşlemesi), t36'ya hd eklendi.
+
+### Performans düzeltmesi (Runner HD FPS)
+- Parça katmanı doğrudan 64x112'ye (CPU tuvali, willReadFrequently) çiziliyor: GPU geri okuma ve büyük küçültme yok; ground'un toprak benekleri bu katmanda atlanıyor (VX.lite).
+- Runner 3D'de arka plan doğrudan ekrana; zemin dokusu yüklenmiyor. Low-poly/HD zemin dokusu yarım çözünürlükte yükleniyor.
+- Model önbelleği sprite dizisinin üstünde (her karede anahtar metni yok); HD köşe normalleri ve ışık köşe başına bir kez.
+- Otomatik kalite: kare süresi ortalaması 21 ms'yi ~1.5 sn aşarsa 3D resim yarım çözünürlüğe iner (vxPace).
