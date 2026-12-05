@@ -27,7 +27,7 @@ Her alt adım bitince işaretlenir.
 - [x] 6A: 32-bit hi-res altyapısı (top, uzay, yarış, koşucu)
 - [x] **A1. Mimari:** nesne listesi arayüzü, çağ çizici tablosu, küçültme testi; Yarış 32-bit'te üstten görünüme döner, Koşucu 16-bit kimliğine bağlanır
 - [x] **A2. (6B)** Kalan oyunların 32-bit çizimi
-- [ ] **A3. 2.5D çağı:** eğik perspektifli zemin, katmanlı derinlik, yeni oyun, çağ geçiş animasyonu
+- [x] **A3. 2.5D çağı:** eğik perspektifli zemin, katmanlı derinlik, yeni oyun, çağ geçiş animasyonu
 - [ ] **A3.5 Journey (hikaye modu):** Random Tour ana menüden kalkar, yerine Journey gelir.
   - İlerleme puanla (XP) olur, mevcut sandık yolu korunur. Sıradaki oyunu hikaye seçer ("Next stop: Flap"), oynanan oyunun XP'si yolu ilerletir.
   - Kısa diyaloglar: ana karakter **Bit** (LCD'den kaçan piksel yaratık). Duraklar arasında 1–3 satırlık konuşmalar. Çağ atladıkça Bit'in sprite'ı da gelişir (süreklilik kuralı).
@@ -50,7 +50,14 @@ Her alt adım bitince işaretlenir.
 
 - Yolculuk yeniden düzenlendi (18 adım); eski kayıtlar `S.rv=2` göçüyle eşlenir. Test: t30.
 
+## Notlar (A3)
+- 2.5D (`d25`, 30000 XP): 32-bit sahne düz olarak zemine (F25.fc) ve taşlara (F25.oc) çizilir; taşlar 9 px kalınlaştırılır, gölge düşer, sonra satır satır homografiyle eğilir (uzak kenar 1/1.3). Arayüz (rol 1) düz kalır. Kare oyunlarında rol 7 (arka plan) zeminde düz kalır.
+- `hx` artık `let`: begin25/pieces25/end25 çizim hedefini değiştirir.
+- Yeni oyun Hopper (era d25): şeritli yol/nehir atlama, kahraman Bit (BIT sprite'ı A3.5'te hikayenin karakteri olacak). Rozetler: Tilted, Frog Legs.
+- ERAS: d25 30000, vox 45000, lp 65000, hd 90000 (geçici; A7'de ayarlanır). Yolculuğa 24000 altın, 30000 çağ, 32500 Hopper, 37000 altın eklendi.
+- Test: t34 (argümanlar: oyunlar, çağ, palet), t35 (Hopper dört çağda).
+
 ## Çalışma kuralları
 - Her alt adım test edilmiş ve çalışır durumda biter (Playwright regresyon: t9, t14, t17, t19, t23, t25 ve yenileri).
-- Her aşama sonunda: artifact yayını, APK derlemesi, git commit (depo bağlıysa push).
+- Her aşama sonunda: artifact yayını ve git push. APK sadece kullanıcı isterse gönderilir (kullanıcı kararı).
 - Artifact slug: 2f35b422-76eb-4943-9e1a-5969ee8855f6

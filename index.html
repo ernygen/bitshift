@@ -176,7 +176,13 @@ const ERAS=[
   gunisigi:{n:'Daylight',pal:{bg:'#4fb4f0',bg2:'#d8f2ff',grid:'#ffffff',1:'#1a2440',2:'#ff6a3d',3:'#7b3fe4',4:'#ffcc1a',5:'#8a5a3a',6:'#ff2f6d',7:'#7fa8c8'}},
   neon:{n:'Neon night',pal:{bg:'#0d0221',bg2:'#3a0d5a',grid:'#ffffff',1:'#f5f0ff',2:'#00f0ff',3:'#ff2a8a',4:'#ffe600',5:'#6a3cd0',6:'#ff7a00',7:'#4a3a9a'}},
   okyanus:{n:'Ocean',pal:{bg:'#023047',bg2:'#3fb0d0',grid:'#ffffff',1:'#f1faee',2:'#ffb703',3:'#e63946',4:'#ffd166',5:'#9c6644',6:'#fb8500',7:'#2a7a9a'}}}},
-  {id:'hd',n:'Modern HD',xp:40000}
+  {id:'d25',n:'2.5D',xp:30000,ready:true,b16:true,b32:true,d25:true,scr:{
+  diorama:{n:'Diorama',pal:{bg:'#7ec8e3',bg2:'#f3e9d2',grid:'#ffffff',1:'#1d2333',2:'#ff6b3d',3:'#6b3fe4',4:'#ffcc1a',5:'#8a5a3a',6:'#ff2f6d',7:'#6fa86a'}},
+  dusk:{n:'Dusk',pal:{bg:'#2a1f4a',bg2:'#e27d60',grid:'#ffffff',1:'#fff1e0',2:'#3ad1c5',3:'#ff4d6d',4:'#ffd23f',5:'#7a4a6a',6:'#ff9f1c',7:'#6a5a9a'}},
+  toybox:{n:'Toy box',pal:{bg:'#ffd6e0',bg2:'#fff7d6',grid:'#ffffff',1:'#3a2a40',2:'#2f7bff',3:'#e63946',4:'#ffb703',5:'#9c6644',6:'#fb8500',7:'#8ecae6'}}}},
+  {id:'vox',n:'Voxel',xp:45000},
+  {id:'lp',n:'Low-poly',xp:65000},
+  {id:'hd',n:'Modern HD',xp:90000}
 ];
 const eraOpen=e=>S.xp>=e.xp;
 const eraPlayable=e=>e.ready||(DEV&&!!e.scr);
@@ -212,7 +218,7 @@ function render16(E){const c=cell,sd=Math.max(1,Math.round(c*.3)),eg=Math.max(1,
  for(let i=0;i<W*H;i++)if(on(i)){const x=i%W,y=i/W|0,k=role[i];if(y===0||!on(i-W)||role[i-W]!==k){ctx.fillStyle=E._hi[k]||'#fff';ctx.fillRect(x*c,y*c,c,eg)}if(y===H-1||!on(i+W)||role[i+W]!==k){ctx.fillStyle=E._lo[k]||'#000';ctx.fillRect(x*c,y*c+c-eg,c,eg)}}
  if(eraScrObj().crt&&!S.vhs)ctx.drawImage(vhsC,0,0)}
 /* ================= 32-bit: 4x hi-res layer + procedural pixel-art sprites ================= */
-const Z=4,HW=W*Z,HH=H*Z,hc=document.createElement('canvas');hc.width=HW;hc.height=HH;const hx=hc.getContext('2d');hx.imageSmoothingEnabled=false;
+const Z=4,HW=W*Z,HH=H*Z,hc=document.createElement('canvas');hc.width=HW;hc.height=HH;let hx=hc.getContext('2d');hx.imageSmoothingEnabled=false;
 let hiDrawn=false;
 const is32=()=>!!era().b32;
 const P32=()=>eraPal();
@@ -271,6 +277,32 @@ const treeArt=E=>pix(`tree|${E[5]}`,30,50,(x,y)=>{const gx=x-1+.5,gy=y-1+.5;if(g
  for(let k=0;k<3;k++){const ty=4+k*11,hw=(gy-ty)*.55+2;if(gy>=ty&&gy<ty+16&&Math.abs(gx-14)<hw)return[mix2('#2f8f3a',E[7],.3),.3-(gx-14)/10]}return null});
 const mtnArt=(key,col,h,seed)=>pix(`mtn|${key}|${col}`,HW,h,(x,y)=>{const top=h*(.25+.35*(Math.sin((x+seed)/37)*.5+.5)+.2*(Math.sin((x+seed)/13)*.5+.5));if(y<top)return null;return[col,(y-top)<4?.4:-.2-y/h*.4]},null);
 function drawTiled(c,off,y){const w=c.width;let x=-(((off%w)+w)%w);for(;x<HW;x+=w)hx.drawImage(c,Math.round(x),y)}
+/* ================= 2.5D: the 32-bit board is tilted away from the camera; pieces get thickness and cast shadows =================
+   Game logic stays 2D. The board is drawn flat into F25.fc (floor) and F25.oc (pieces), pieces are extruded, then the board is
+   projected row by row onto the screen with a homography (far edge narrower, rows squeezed). */
+const is25=()=>!!era().d25;
+const F25={on:false,main:hx};
+{const mk=()=>{const c=document.createElement('canvas');c.width=HW;c.height=HH;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return[c,g]};[F25.fc,F25.fx]=mk();[F25.oc,F25.ox]=mk();[F25.dc,F25.dx]=mk()}
+const T25={a:.3,top:28,H:2*Z+1};
+function begin25(){F25.on=true;hx=F25.fx;hx.clearRect(0,0,HW,HH)}
+/* called between the backdrop and the pieces */
+function pieces25(){if(!F25.on)return;hx=F25.ox;hx.clearRect(0,0,HW,HH)}
+function end25(){if(!F25.on)return;F25.on=false;const E=P32(),f=F25.fx,h=T25.H;
+ /* shadow, then side walls (darkened copies stacked downward), then the top face */
+ const d=F25.dx;d.clearRect(0,0,HW,HH);d.globalCompositeOperation='source-over';d.drawImage(F25.oc,0,0);d.globalCompositeOperation='source-in';d.fillStyle='rgba(10,6,20,1)';d.fillRect(0,0,HW,HH);d.globalCompositeOperation='source-over';
+ f.globalAlpha=.3;f.drawImage(F25.dc,h+3,h+5);f.globalAlpha=1;
+ for(let k=h;k>=1;k--){f.drawImage(F25.oc,0,k);f.globalAlpha=k===h?.55:.28+.12*(k/h);f.drawImage(F25.dc,0,k);f.globalAlpha=1}
+ f.drawImage(F25.oc,0,0);
+ /* project */
+ hx=F25.main;const a=T25.a,top=T25.top,span=HH-top;
+ const g=hx.createLinearGradient(0,0,0,HH*.5);g.addColorStop(0,mix2(E.bg,'#000000',.35));g.addColorStop(1,E.bg2||E.bg);hx.fillStyle=g;hx.fillRect(0,0,HW,HH);
+ for(let yd=top;yd<HH;yd++){const q=(HH-yd)/(span*(1+a)),w1=q/(1-a*q),v=1-w1,z=1+a*(1-v),sy=top+v*span,sc=1/z,dw=HW*sc,dx=(HW-dw)/2;
+  hx.drawImage(F25.fc,0,Math.min(HH-1,Math.floor(sy)),HW,1,dx,yd,dw,1);
+  if(dx>0){hx.drawImage(F25.fc,0,Math.floor(sy),4,1,0,yd,Math.ceil(dx),1);hx.drawImage(F25.fc,HW-4,Math.floor(sy),4,1,Math.floor(dx+dw),yd,Math.ceil(dx)+1,1)}}
+ /* depth haze toward the far edge */
+ const fg=hx.createLinearGradient(0,top,0,top+span*.45);fg.addColorStop(0,(E.bg2||E.bg)+'66');fg.addColorStop(1,(E.bg2||E.bg)+'00');hx.fillStyle=fg;hx.fillRect(0,top,HW,span*.45);
+ const vg=hx.createRadialGradient(HW/2,HH*.62,HH*.25,HW/2,HH*.62,HH*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');hx.fillStyle=vg;hx.fillRect(0,0,HW,HH);
+ hudBar32()}
 /* ================= scene graph: a game says WHAT is on screen, each era decides HOW to draw it =================
    obj: {k:kind, x,y: low-res top-left, s: low-res sprite (identity of the thing), r: role, c?: base colour override, sh?: drop shadow}
    The low-res sprite is the canonical shape: hi-res art is grown from it (up4), so every era keeps the same silhouette. */
@@ -307,7 +339,8 @@ function art32(o,E){if(!o.s)return;const c=up4(o.s,o.r||1,E,o.c,o.cr);if(o.sh){h
 const F32={c:null,g:null,id:null,sh:null,shg:null,last:null,bg:null};
 function frame32(bgk,sc){hiDrawn=true;const E=P32();(BG32[bgk]||bg32)(sc||{t:FR,cam:0},E);
  const y0=7,h=H-y0,w=W,g=new Uint8Array(w*h);let any=0;
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*W+x;if(buf[i]&&role[i]!==1){g[y*w+x]=role[i];buf[i]=0;any=1}}
+ const flat=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*W+x;if(buf[i]&&role[i]!==1){if(F25.on&&role[i]===7){flat.push(x,y);buf[i]=0;continue}g[y*w+x]=role[i];buf[i]=0;any=1}}
+ if(flat.length){hx.fillStyle=mix2(E[7],E.bg2||E.bg,.2);for(let k=0;k<flat.length;k+=2)hx.fillRect(flat[k]*Z,(flat[k+1]+y0)*Z,Z,Z)}
  if(!F32.c){[F32.c,F32.g]=mkc(w*4,h*4);[F32.sh,F32.shg]=mkc(w*4,h*4);F32.id=F32.g.createImageData(w*4,h*4)}
  const key=g.join('')+E[2]+E[3]+E[5]+E[7];
  if(key!==F32.last){F32.last=key;const gw=w*4,gh=h*4,G=epx(epx(g,w,h),w*2,h*2),N=gw*gh,d=new Float32Array(N);
@@ -326,7 +359,7 @@ function frame32(bgk,sc){hiDrawn=true;const E=P32();(BG32[bgk]||bg32)(sc||{t:FR,
    let l=(nx*.6+ny*.8)*1.4+.12+(hs(x>>1,y>>1)-.5)*.08;l=Math.round(Math.max(-1,Math.min(1,l))*3)/3*.5;
    const c=cols[k]||cols[2];for(let j=0;j<3;j++)px_[o+j]=l>=0?c[j]+(255-c[j])*l:c[j]*(1+l);px_[o+3]=255}
   F32.g.putImageData(F32.id,0,0);F32.shg.clearRect(0,0,gw,gh);F32.shg.globalCompositeOperation='source-over';F32.shg.drawImage(F32.c,0,0);F32.shg.globalCompositeOperation='source-in';F32.shg.fillStyle='#000';F32.shg.fillRect(0,0,gw,gh);F32.shg.globalCompositeOperation='source-over'}
- if(!any)return;hx.globalAlpha=.28;hx.drawImage(F32.sh,3,y0*Z+4);hx.globalAlpha=1;hx.drawImage(F32.c,0,y0*Z)}
+ pieces25();if(!any)return;if(!F25.on){hx.globalAlpha=.28;hx.drawImage(F32.sh,3,y0*Z+4);hx.globalAlpha=1}hx.drawImage(F32.c,0,y0*Z)}
 /* backdrops for the frame games */
 const bgGrad=(E,a,b)=>{const g=hx.createLinearGradient(0,0,0,HH);g.addColorStop(0,a||E.bg);g.addColorStop(1,b||E.bg2||E.bg);hx.fillStyle=g;hx.fillRect(0,0,HW,HH)};
 BG32.lawn=(sc,E)=>{const a=mix2('#3a9a3a',E[7],.3),b=mix2(a,'#000000',.1);for(let y=0;y<HH;y+=12)for(let x=0;x<HW;x+=12){hx.fillStyle=((x+y)/12)&1?a:b;hx.fillRect(x,y,12,12)}};
@@ -353,7 +386,18 @@ const brickArt=(k,hp,E)=>{const w=8*Z,h=3*Z,col=k==='#'?mix2(E[7],'#c8d0e0',.4):
 ART32.brick=(o,E)=>{const c=brickArt(o.bk,o.hp,E);hx.globalAlpha=.3;put(shadeOf(c),o.x,o.y,3,4);hx.globalAlpha=1;put(c,o.x,o.y)};
 ART32.paddle=(o,E)=>{const c=pix(`pad|${o.w}|${E[2]}`,o.w*Z+2,2*Z+2,(x,y)=>{const gx=x-1,gy=y-1;if(gx<0||gy<0||gx>=o.w*Z||gy>=2*Z)return null;const e=Math.min(gx,o.w*Z-1-gx);if(e<2&&(gy<1||gy>6))return null;return[e<4?mix2(E[2],'#ffffff',.3):E[2],gy<2?.7:gy>5?-.6:.1]});hx.globalAlpha=.3;put(shadeOf(c),o.x,o.y,3,4);hx.globalAlpha=1;put(c,o.x,o.y)};
 ART32.dball=(o,E)=>{const c=pix(`dball|${E[6]}`,10,10,(x,y)=>{const l=sph(x-5,y-5,4.6);return l==null?null:[E[6],l*1.3-.1]});hx.shadowColor=E[6];hx.shadowBlur=8;put(c,o.x,o.y);hx.shadowBlur=0};
-function drawScene32(sc){hiDrawn=true;const E=P32();(BG32[sc.bg]||bg32)(sc,E);for(const o of sc.objs)(ART32[o.k]||art32)(o,E,sc);hudBar32();if(sc.hud)sc.hud()}
+/* Hopper look */
+BG32.hopper=(sc,E)=>{hx.fillStyle=mix2('#3a9a3a',E[7],.3);hx.fillRect(0,0,HW,HH);
+ for(const L of sc.lanes){const y=Math.round(L.y*Z),h=8*Z;
+  if(L.k==='g'){const a=mix2('#4fb04a',E[7],.3);hx.fillStyle=L.i&1?a:mix2(a,'#000000',.07);hx.fillRect(0,y,HW,h);hx.fillStyle=mix2(a,'#ffffff',.25);for(let x=0;x<HW;x+=8)if(hs(L.i,x)>.8)hx.fillRect(x,y+((x*7)%h),2,3);
+   for(let x=12;x<HW;x+=32)if(hs(L.i,x+L.f)>.78){hx.fillStyle=E[4];hx.fillRect(x,y+14,4,4);hx.fillStyle='#ffffff';hx.fillRect(x+1,y+15,2,2)}}
+  else if(L.k==='r'){hx.fillStyle=mix2('#4a4a54',E[7],.15);hx.fillRect(0,y,HW,h);hx.fillStyle='rgba(255,255,255,.05)';for(let x=0;x<HW;x+=4)if(hs(x,L.i)>.6)hx.fillRect(x,y+((x*13)%h),2,2);
+   if(L.next==='r'){hx.fillStyle='#e8e8e8';for(let x=0;x<HW;x+=24)hx.fillRect(x+4,y-2,12,3)}else{hx.fillStyle=mix2('#4a4a54','#000000',.3);hx.fillRect(0,y,HW,3)}}
+  else{const w=mix2('#2a7ad0',E[7],.2);hx.fillStyle=w;hx.fillRect(0,y,HW,h);hx.fillStyle=mix2(w,'#ffffff',.35);for(let x=0;x<HW;x+=16){const xx=(x+sc.t*.6+L.i*37)%HW;hx.fillRect(Math.round(xx),y+8+((x>>4)&1)*10,8,2)}
+   hx.fillStyle=mix2(w,'#000000',.25);hx.fillRect(0,y,HW,3)}}};
+ART32.log=(o,E)=>{const w=Math.round(o.w*Z),c=pix(`log|${w}|${E[5]}`,w+2,6*Z+2,(x,y)=>{const gx=x-1,gy=y-1;if(gx<0||gy<0||gx>=w||gy>=24)return null;const cy=(gy-12)/12,end=gx<5||gx>w-6;
+  if(end){const d=Math.hypot((gx<5?gx-4:gx-(w-5))/5,cy);return[mix2(E[5],'#e0b070',.5),Math.cos(d*9)*.25]}return[E[5],-cy*.9+(hs(gx>>2,gy>>1)>.85?-.4:0)]});put(c,o.x,o.y)};
+function drawScene32(sc){hiDrawn=true;const E=P32();(BG32[sc.bg]||bg32)(sc,E);pieces25();for(let o of sc.objs){if(F25.on&&o.sh)o={...o,sh:0};(ART32[o.k]||art32)(o,E,sc)}if(!F25.on)hudBar32();if(sc.hud)sc.hud()}
 /* continuity check: shrink what an era drew for each object back to the low-res grid and compare with its sprite (IoU) */
 function contCheck(sc){const E=P32(),res={};for(const o of sc.objs){if(!o.s)continue;hx.clearRect(0,0,HW,HH);(ART32[o.k]||art32)(o,E,sc);
   const rg=roleGrid(o.s,1),w=rg.w,h=rg.h,X=Math.round(o.x*Z),Y=Math.round(o.y*Z);if(X<0||Y<0||X+w*Z>HW||Y+h*Z>HH)continue;const d=hx.getImageData(X,Y,w*Z,h*Z).data;let I=0,U=0;
@@ -519,7 +563,7 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
   if(P.back()){paused=true;for(const k of['left','right','up','down','5'])up(k);beep(500,.06);syncChrome();return}g.update();if(g.over!=null)go(Result(id,Math.max(0,Math.round(g.over)),g.st?g.st():{}))},
  tap(x,y){if(paused){tapKey(y<60?'ok':'c');return true}return g.tap?g.tap(x,y):false},
  drag(x){if(!paused&&g.drag)g.drag(x)},
-  draw(){if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}if(paused){box(4,36,56,40);ctext('PAUSED',40);rect(8,50,48,9);ctext('RESUME',52,0);ctext('QUIT',64)}}}}
+  draw(){if(is32()&&is25())begin25();if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}end25();if(paused){box(4,36,56,40);ctext('PAUSED',40);rect(8,50,48,9);ctext('RESUME',52,0);ctext('QUIT',64)}}}}
 
 function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
   S.xp+=v;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
@@ -582,7 +626,8 @@ const ROAD=[
  {xp:1400,k:'g',v:'uzay'},{xp:1900,k:'a',v:150},{xp:2450,k:'g',v:'catisma'},
  {xp:3000,k:'e',v:'renkli'},{xp:3800,k:'a',v:200},{xp:4800,k:'a',v:250},{xp:6000,k:'a',v:300},{xp:7400,k:'a',v:350},
  {xp:9000,k:'e',v:'b16'},{xp:10500,k:'g',v:'kosucu'},{xp:12500,k:'a',v:400},{xp:15000,k:'a',v:500},
- {xp:20000,k:'e',v:'b32'},{xp:40000,k:'e',v:'hd'}];
+ {xp:20000,k:'e',v:'b32'},{xp:24000,k:'a',v:500},{xp:30000,k:'e',v:'d25'},{xp:32500,k:'g',v:'hopper'},{xp:37000,k:'a',v:600},
+ {xp:45000,k:'e',v:'vox'},{xp:65000,k:'e',v:'lp'},{xp:90000,k:'e',v:'hd'}];
 const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} gold`:ERAS.find(e=>e.id===s.v).n;
 const roadKind=s=>s.k==='g'?'NEW GAME':s.k==='a'?'GOLD':'NEW ERA';
 const pendingRoad=()=>ROAD.slice(S.rd||0).filter(s=>S.xp>=s.xp);
@@ -628,7 +673,9 @@ const BADGES=[
  {k:'melodi',n:'Good Ear',d:'Buy a new ringtone.',g:40,c:()=>S.tones.length>1},
   {k:'kosucu',n:'Long Run',d:'Runner: run 500 m.',g:120,c:x=>x.id==='kosucu'&&x.st.m>=500},
  {k:'cag16',n:'Console Kid',d:'Unlock the 16-bit era.',g:400,c:()=>S.xp>=ERAS[2].xp},
-  {k:'cag32',n:'Era Jumper',d:'Unlock the 32-bit era.',g:500,c:()=>S.xp>=ERAS[3].xp},
+  {k:'cag25',n:'Tilted',d:'Unlock the 2.5D era.',g:600,c:()=>S.xp>=ERAS[4].xp},
+ {k:'hopper',n:'Frog Legs',d:'Hopper: reach row 50.',g:150,c:x=>x.id==='hopper'&&x.st.rows>=50},
+ {k:'cag32',n:'Era Jumper',d:'Unlock the 32-bit era.',g:500,c:()=>S.xp>=ERAS[3].xp},
  {k:'tur4',n:'Tourist',d:'Finish a 4-game tour.',g:50,c:x=>x.tour>=4},
  {k:'tur8',n:'Marathoner',d:'Finish an 8-game tour.',g:150,c:x=>x.tour>=8},
  {k:'tur10',n:'Regular',d:'Finish 10 tours.',g:120,c:()=>tours()>=10},
@@ -933,6 +980,48 @@ function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,
   return{bg:'hills',cam,gy:GY,t,objs:ob,hud:()=>{hud(score,hearts(lives));ink();text(`${Math.floor(cam/5)}M`,0,9)}}};
  return o}
 
+/* Hopper (2.5D era): hop forward across roads and rivers. The hero is Bit. */
+const BIT=['.#..#.','.####.','#.##.#','######','.####.','.#..#.'],HCAR=['.g.....g.','#########','##w###w##','#########','.g.....g.'],HTRK=['.g..g....g..g.','#########.####','#########.##ww','#########.####','.g..g....g..g.'];
+function hopper(){const o={over:null},CW=8,PER=80;let lanes=[],row=0,trow=0,best=0,cam=0,t=0,dead=0,hop=0,fx=25,sx=25,tx=25,started=false;
+ const mk=i=>{if(i<3)return{k:'g',f:i};const p=lanes[i-1],q=lanes[i-2],lv=Math.min(1,i/120),u=Math.random(),dir=Math.random()<.5?-1:1;
+  let k=u<.24?'g':u<.64?'r':'w';if(k==='w'&&p.k==='w'&&q&&q.k==='w')k='g';if(k==='g'&&p.k==='g'&&q&&q.k==='g')k='r';
+  if(k==='r'){const v=dir*(.3+Math.random()*.35+lv*.55),tr=r(4)===0,n=tr?1+(lv>.5?1:0):1+r(2)+(lv>.35?1:0),w=tr?14:9,g=PER/n;return{k,v,items:Array.from({length:n},(_,j)=>({x:j*g+r(Math.max(1,Math.floor(g-w-6))),w,tr}))}}
+  if(k==='w'){const v=dir*(.22+Math.random()*.25+lv*.25),n=2+(r(3)===0?1:0),w=Math.max(12,18+r(3)*4-Math.round(lv*6)),g=PER/n;return{k,v,items:Array.from({length:n},(_,j)=>({x:j*g,w}))}}
+  return{k:'g',f:r(1000)}};
+ const lane=i=>{while(lanes.length<=i)lanes.push(mk(lanes.length));return lanes[i]};
+ const ly=i=>104-(i+1)*CW+cam;
+ const die=()=>{if(dead)return;dead=1;beep(130,.5,'sawtooth')};
+ const onLog=(L,x)=>L.items.some(it=>x+3>=it.x&&x+3<=it.x+it.w);
+ const hitCar=(L,x)=>L.items.some(it=>x+5>it.x+1&&x+1<it.x+it.w-1);
+ o.st=()=>({rows:best});
+ o.update=()=>{t++;
+  for(let i=Math.max(0,row-6);i<row+16;i++){const L=lane(i);if(L.items)for(const it of L.items){it.x+=L.v;if(it.x>=64)it.x-=PER;if(it.x<-16)it.x+=PER}}
+  if(dead){if(++dead>40)o.over=best;return}
+  if(!hop){let dr=0,dc=0;if(P.a()||P.u())dr=1;else if(P.d())dr=-1;else if(P.l())dc=-1;else if(P.r())dc=1;
+   if((dr||dc)&&row+dr>=0&&row+dr>=Math.floor((cam-8)/CW)){started=true;trow=row+dr;sx=fx;tx=Math.max(1,Math.min(57,fx+dc*CW));hop=6;beep(dr>0?660:520,.04,'triangle')}}
+  if(hop){hop--;fx=sx+(tx-sx)*(1-hop/6);if(!hop){row=trow;fx=tx;const L=lane(row);
+    if(L.k!=='w')fx=Math.max(1,Math.min(57,Math.round((fx-1)/CW)*CW+1));else if(!onLog(L,fx)){die();beep(90,.4,'triangle');return}
+    if(row>best){best=row;if(best%10===0)beep(1200,.08)}}}
+  const L=lane(hop?trow:row);
+  if(!hop&&L.k==='w'){fx+=L.v;if(fx<-3||fx>61)die()}
+  if(!hop&&L.k==='r'&&hitCar(L,fx))die();
+  const want=row*CW-28;if(cam<want)cam+=Math.max(.5,(want-cam)*.15);if(started)cam+=Math.min(.42,.1+best/500);
+  if(ly(row)>106)die()};
+ const vis=()=>{const a=[];for(let i=Math.max(0,Math.floor((cam-16)/CW));i<Math.floor((cam+112)/CW)+1;i++)a.push(i);return a};
+ const pY=()=>{const y0=ly(row),y1=ly(trow),k=hop?1-hop/6:0;return(hop?y0+(y1-y0)*k:y0)+1-(hop?Math.sin(k*Math.PI)*3:0)};
+ o.draw=()=>{for(const i of vis()){const L=lane(i),y=Math.round(ly(i));if(y>111||y<-8)continue;ink('arka');
+   if(L.k==='g'){for(let x=3;x<64;x+=8)if(hs(i,x+L.f)>.78)px(x,y+4)}
+   else if(L.k==='r'){if(lane(i+1).k==='r')for(let x=0;x<64;x+=4)px(x,y)}
+   else{for(let x=0;x<64;x+=6)px((x+(t>>3)+i*3)%64,y+3+((x>>1)&1))}
+   if(L.items)for(const it of L.items){const x=Math.round(it.x);if(L.k==='w'){ink('duvar');rect(x,y+1,it.w,6);ink('arka');for(let k=x+3;k<x+it.w-2;k+=5)px(k,y+3,0)}else{ink('dusman');spr2(it.tr?HTRK:HCAR,x,y+2)}}}
+  ink('oyuncu');if(!dead||(dead>>2)&1)spr2(BIT,Math.round(fx),Math.round(pY()));
+  ink();if(!started)ctext(TOUCH?'SWIPE: HOP':'ARROWS: HOP',96);hud(String(best),'')};
+ o.scene=()=>{const ob=[],ln=[];for(const i of vis()){const L=lane(i),y=ly(i);if(y>111||y<-8)continue;ln.push({k:L.k,y,i,f:L.f||0,next:lane(i+1).k});
+   if(L.items)for(const it of L.items)ob.push(L.k==='w'?{k:'log',x:it.x,y:y+1,w:it.w}:{x:it.x,y:y+2,s:it.tr?HTRK:HCAR,r:3,c:hs(i,7)>.5?null:'#e8892a',sh:1})}
+  if(!dead||(dead>>2)&1)ob.push({x:fx,y:pY(),s:BIT,r:2,sh:1});
+  return{bg:'hopper',t,lanes:ln,objs:ob,hud:()=>{ink();if(!started)ctext(TOUCH?'SWIPE: HOP':'ARROWS: HOP',96);hud(String(best),'')}}};
+ return o}
+
 const GAMES={
  yilan:{n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
  yaris:{n:'Racer',p:0,m:'swipe',d:'Tap left or right to change lanes. Avoid the cars!',dk:'Left/right arrows change lanes. Avoid the cars!',make:yaris},
@@ -942,6 +1031,7 @@ const GAMES={
   kanat:{n:'Flap',p:100,m:'press',d:'Tap to flap. Avoid the pipes, grab the gold!',dk:'Space to flap. Avoid the pipes, grab the gold!',h:['Tap: flap','Space: flap · Esc: pause'],b32:'sky',make:kanat},
  kule:{n:'Tower',p:80,m:'press',d:'Tap to drop the sliding block. The overhang is cut off. Land it perfectly and it grows!',dk:'Space drops the block. The overhang is cut off. Land it perfectly and it grows!',h:['Tap: drop the block','Space: drop · Esc: pause'],b32:'city',make:kule},
   kosucu:{n:'Runner',p:200,m:'press',era:'b16',d:'The runner runs by itself. Tap to jump, hold to jump higher. Stomp enemies, avoid the pits!',dk:'Space: jump, hold to jump higher. Stomp the enemies!',h:['Tap: jump · Hold: high jump','Space: jump · Esc: pause'],make:kosucu},
+ hopper:{n:'Hopper',p:0,m:'swipe',era:'d25',d:'Swipe up to hop, left or right to dodge. Ride the logs, avoid the cars!',dk:'Arrow keys hop. Ride the logs, avoid the cars!',h:['Swipe: hop · Tap: hop forward','Arrows: hop · Esc: pause'],b32:'lawn',make:hopper},
  catisma:{n:'Shootout',p:160,m:'stick',d:'Left half: drag to walk. Right half: hold to fire. Aim is automatic, grab the hearts!',dk:'Arrows: walk. Space: fire. Aim is automatic, grab the hearts!',b32:'arena',make:catisma}
 };
 
