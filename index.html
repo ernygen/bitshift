@@ -61,7 +61,7 @@ const box=(x,y,w,h)=>{ink();rect(x,y,w,h,0);frame(x,y,w,h)};
 const spr=(a,x,y,c=1)=>{for(let j=0;j<a.length;j++)for(let i=0;i<a[j].length;i++)if(a[j][i]==='#')px(x+i,y+j,c)};
 const FD={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25573',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',
  'Ç':'34432','Ğ':'70353','İ':'20727','Ö':'50757','Ş':'34162','Ü':'50557',0:'75557',1:'26227',2:'71747',3:'71317',4:'55711',5:'74717',6:'74757',7:'71122',8:'75757',9:'75717',
- ' ':'00000','.':'00002',',':'00024',':':'02020','!':'22202','?':'61202','-':'00700','+':'02720','/':'11244','>':'42124','<':'12421','(':'12221',')':'42224','%':'51245','*':'52725','#':'57575','=':'07070',"'":'22000','_':'00007','▲':'02700','▼':'07200','►':'46764','◄':'13731','♥':'57720','¤':'02520'};
+ ' ':'00000','.':'00002',"'":'22000',',':'00024',':':'02020','!':'22202','?':'61202','-':'00700','+':'02720','/':'11244','>':'42124','<':'12421','(':'12221',')':'42224','%':'51245','*':'52725','#':'57575','=':'07070',"'":'22000','_':'00007','▲':'02700','▼':'07200','►':'46764','◄':'13731','♥':'57720','¤':'02520'};
 const text=(s,x,y,c=1,k=1)=>{for(const ch of String(s).toUpperCase()){const g=FD[ch]||FD['?'];for(let j=0;j<5;j++)for(let b=0;b<3;b++)if(+g[j]>>(2-b)&1)rect(x+b*k,y+j*k,k,k,c);x+=4*k}if(DEV&&x-k>W)console.warn('OVF',s);return x};
 const tw=(s,k=1)=>[...String(s)].length*4*k-k;
 const ctext=(s,y,c=1,k=1)=>text(s,(W-tw(s,k))>>1,y,c,k);
@@ -533,27 +533,19 @@ function Standby(){return{noBack:true,update(){if(P.ok()||P.a()||P.u()||P.d())go
  const b=(FR>>4)&1;spr(['.##....##.','#..#..#..#','#...##...#','.###..###.'],27,44-b);rect(16,50-b,32,7);rect(30,50-b,4,7,0);frame(18,58,28,22);rect(30,58,4,22);
  ctext(`¤ ${S.gold} GOLD`,84);xpBar(92,40);ctext(era().n.toUpperCase(),99);softkey((FR>>4)&1?(TOUCH?'Tap':'Enter'):DEV?'TEST MODE':'')}}}
 
-const MainMenu=(sel=0)=>Object.assign(List('Menu',()=>[{t:'Random tour'},{t:'Pick a game'},{t:'Journey'},{t:'Eras'},{t:'Shop'},{t:'Scores'},{t:'Settings'}],i=>go([CountSel,GamePick,Journey,Eras,Shop,ScoresMenu,Settings][i]()),()=>go(Standby()),sel),{home:true,enter(){checkBadges();if(pendingRoad().length)setTimeout(()=>{if(scene&&scene.home)go(Chest(()=>go(MainMenu())))},0)}});
+const MainMenu=(sel=0)=>Object.assign(List('Menu',()=>[{t:'Journey'},{t:'Pick a game'},{t:'Eras'},{t:'Shop'},{t:'Scores'},{t:'Settings'}],i=>go([JourneyHub,GamePick,Eras,Shop,ScoresMenu,Settings][i]()),()=>go(Standby()),sel),{home:true,enter(){checkBadges();if(pendingRoad().length)setTimeout(()=>{if(scene&&scene.home)go(Chest(()=>go(MainMenu())))},0)}});
 
 const eraIdx=id=>Math.max(0,ERAS.findIndex(e=>e.id===(id||'lcd')));
 const inEra=k=>eraIdx(GAMES[k].era)<=eraIdx(era().id);
 const playable=()=>S.un.filter(k=>GAMES[k]&&inEra(k));
-function CountSel(){const mx=()=>playable().length;S.n=Math.max(1,Math.min(mx(),S.n));const add=v=>{S.n=Math.max(1,Math.min(mx(),S.n+v))};return{
- update(){if(P.u()||P.r())add(1);if(P.d()||P.l())add(-1);if(P.ok()){save();startRun(S.n)}else if(P.back())go(MainMenu(0))},
- tap(x,y){if(y<92&&x<22){add(-1);beep(900,.03)}else if(y<92&&x>42){add(1);beep(900,.03)}else tapKey('ok');return true},
- draw(){titleBar('How many?');text('◄',3,36,1,2);text('►',W-9,36,1,2);ctext(S.n,30,1,5);ctext('MAX',66);ctext(`${mx()} GAMES OPEN`,74);ctext('RANDOM ORDER',86);softkey('Start')}}}
-
 /* direct pick: one chosen game, replayable, results don't enter the round table */
 const pickList=()=>playable().concat(S.un.filter(k=>GAMES[k]&&!inEra(k)));
 const GamePick=(sel=0)=>List('Pick a game',()=>pickList().map(id=>({t:GAMES[id].n,r:!inEra(id)?'E'+(eraIdx(GAMES[id].era)+1):S.best[id]?String(S.best[id]):''})),i=>{const id=pickList()[i];if(!inEra(id)){popup(eraShort(GAMES[id].era).toUpperCase()+' ERA');beep(150,.2,'sawtooth');return}R={q:[id],i:0,res:[],pick:i};go(Intro())},()=>go(MainMenu(1)),sel,'Play');
-function exitRun(){const p=R&&R.pick;R=null;go(p!=null?GamePick(p):MainMenu(0))}
-/* every unlocked game at most once per run, only the order is random */
-function startRun(n){const pl=playable(),q=shuffle(pl).slice(0,Math.min(n,pl.length));R={q,i:0,res:[]};go(Intro())}
-
+function exitRun(){const p=R&&R.pick,j=R&&R.j;R=null;go(j?JourneyHub():p!=null?GamePick(p):MainMenu(0))}
 function Intro(){const id=R.q[R.i],g=GAMES[id],lines=wrap(TOUCH?g.d:g.dk,15);let cd=0;return{
  update(){if(!cd){if(P.ok()||P.a()){cd=1;beep(600,.08)}else if(P.back()){exitRun()}}else{cd++;if(cd===25||cd===49)beep(600,.08);if(cd>=72){beep(1200,.18);go(GameScene(id))}}},
  tap(){if(!cd)tapKey('ok');return true},
- draw(){if(!cd){titleBar(R.pick!=null?'Free play':`Game ${R.i+1}/${R.q.length}`);ctext(g.n,14);rect((W-tw(g.n))>>1,20,tw(g.n),1);lines.slice(0,8).forEach((l,j)=>ctext(l,30+j*8));softkey(TOUCH?'Tap: start':'Enter: start')}
+ draw(){if(!cd){titleBar(R.j?`Stop ${(S.js||0)+1}`:'Free play');ctext(g.n,14);rect((W-tw(g.n))>>1,20,tw(g.n),1);lines.slice(0,8).forEach((l,j)=>ctext(l,30+j*8));softkey(TOUCH?'Tap: start':'Enter: start')}
   else{ctext(g.n,30);ctext(3-Math.floor((cd-1)/24),44,1,6)}}}}
 
 function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:true,gm:g,
@@ -569,32 +561,14 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
 function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
   S.xp+=v;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
  beep(nb?1300:800,.25,'triangle');
- const cont=()=>{if(R.pick!=null){R.res=[];go(Intro())}else{R.i++;go(R.i<R.q.length?Intro():Final())}};
+ if(R.j){S.js=(S.js||0)+1;S.jl=id;S.nx=null;save();checkBadges()}
+ const cont=()=>{if(R.j){R=null;go(JourneyHub())}else{R.res=[];go(Intro())}};
  return{update(){t++;if(t>15&&(P.ok()||P.a())){if(pendingRoad().length)go(Chest(cont));else cont()}else if(t>15&&P.back()){if(pendingRoad().length)go(Chest(exitRun));else exitRun()}},
  tap(){if(t>15)tapKey('ok');return true},
- draw(){titleBar(GAMES[id].n);ctext('SCORE',20);ctext(v,30,1,3);ctext(`+${gold} ¤`,54);if(nb&&(t>>3)&1)ctext('RECORD!',66);ctext(`+${v} XP`,80);xpBar(88);if(chest&&(t>>3)&1)ctext('CHEST!',96);softkey(chest?'Chest':R.pick!=null?'Again':R.i+1<R.q.length?'Next':'Results')}}}
+ draw(){titleBar(GAMES[id].n);ctext('SCORE',20);ctext(v,30,1,3);ctext(`+${gold} ¤`,54);if(nb&&(t>>3)&1)ctext('RECORD!',66);ctext(`+${v} XP`,80);xpBar(88);if(chest&&(t>>3)&1)ctext('CHEST!',96);softkey(chest?'Chest':R.j?'Journey':'Again')}}}
 
-/* tour bonus: grows with the number of games in the round */
-const tourBonus=(n,gold)=>n<2?0:Math.round(gold*(n-1)*.1)+n*10;
-function Final(){const tot=R.res.reduce((a,x)=>a+x.v,0),gold=R.res.reduce((a,x)=>a+x.gold,0),n=R.res.length,rank=S.hs.filter(x=>x.s>tot).length+1,bonus=tourBonus(n,gold);let t=0;
- S.gold+=bonus;S.tours=tours()+1;save();checkBadges({tour:n});setTimeout(()=>playMel(S.tone),300);
- return{update(){t++;if(t<15)return;
-  if(P.ok())go(NameEntry(nm=>{S.name=nm;const d=new Date(),e={nm,s:tot,n,d:`${d.getDate()}.${d.getMonth()+1}`,t:Date.now()};S.hs.push(e);S.hs.sort((a,b)=>b.s-a.s);S.hs=S.hs.slice(0,20);save();R=null;go(Scores(e.t))}));
-  else if(P.back()){exitRun()}},
- tap(){if(t>15)tapKey('ok');return true},
- draw(){titleBar('Tour over');ctext(`${n} GAMES`,14);ctext('TOTAL',22);ctext(tot,32,1,3);ctext(`+${gold} ¤`,52);if(bonus)ctext(`TOUR BONUS +${bonus}`,62);if(bonus)ctext(`(${n} GAMES)`,70);ctext(rank<=10?`RANK ${rank}`:'NOT IN TOP 10',80);softkey('Save')}}}
-
-function NameEntry(done){const clean=()=>nmEl.value.toUpperCase().replace(/[^A-ZÇĞİÖŞÜ0-9 .!-]/g,'').slice(0,8);return{
- enter(){nmEl.value=S.name||'';nmEl.classList.add('on');placeName();try{nmEl.focus({preventScroll:true})}catch(e){}},
- leave(){nmEl.blur();nmEl.classList.remove('on')},
- update(){if(P.back()){go(MainMenu(0));return}if(pressed.has('ok'))done(clean().trim()||'PLAYER')},
- tap(x,y){if(y>=H-12)tapKey('ok');else nmEl.focus();return true},
- draw(){titleBar('Your name');frame(2,20,60,11);const s=clean(),x=text(s,5,23),f=document.activeElement===nmEl;if(f&&(FR>>3)&1&&s.length<8)rect(x,23,3,5);
-  if(!f){ctext(TOUCH?'TAP THE BOX':'CLICK THE BOX',40);ctext('AND TYPE',48)}softkey('OK')}}}
-
-const ScoresMenu=(sel=0)=>List('Scores',()=>[{t:'Best tours'},{t:'Game records'},{t:'Badges',r:`${S.bd.length}/${BADGES.length}`}],i=>go([Scores,Records,Badges][i]()),()=>go(MainMenu(5)),sel);
-function Scores(mark){const it=S.hs.slice(0,10).map((x,i)=>({t:`${i+1}.${String(x.nm).slice(0,8)}`,r:String(x.s),m:x.t===mark}));const sel=Math.max(0,it.findIndex(x=>x.m));
- return List('Best tours',()=>it.length?it:[{t:'None yet'}],()=>{},()=>go(ScoresMenu(0)),sel,'')}
+const ScoresMenu=(sel=0)=>List('Scores',()=>[{t:'Journey'},{t:'Game records'},{t:'Badges',r:`${S.bd.length}/${BADGES.length}`}],i=>go([JStats,Records,Badges][i]()),()=>go(MainMenu(4)),sel);
+const JStats=()=>List('Journey',()=>[{t:'Stops',r:String(S.js||0)},{t:'XP',r:kfmt(S.xp)},{t:'Era',r:'E'+(eraIdx(S.era)+1)},{t:'Chests',r:`${S.rd||0}/${ROAD.length}`},{t:'Next chest',r:nextRoad()?kfmt(nextRoad().xp):'-'},{t:'Games',r:`${S.un.filter(k=>GAMES[k]).length}/${Object.keys(GAMES).length}`}],()=>{},()=>go(ScoresMenu(0)),0,'')
 const Badges=(sel=0)=>List(()=>`Badges ${S.bd.length}/${BADGES.length}`,()=>BADGES.map(b=>({t:S.bd.includes(b.k)?b.n:'? ? ?',r:S.bd.includes(b.k)?'+':''})),i=>go(BadgeInfo(i)),()=>go(ScoresMenu(2)),sel,'View');
 function BadgeInfo(i){const b=BADGES[i],has=S.bd.includes(b.k),ls=wrap(b.d,15);return{
  update(){if(P.back()||P.ok())go(Badges(i))},tap(){tapKey('ok');return true},
@@ -602,13 +576,13 @@ function BadgeInfo(i){const b=BADGES[i],has=S.bd.includes(b.k),ls=wrap(b.d,15);r
   ctext(has?b.n:'? ? ?',36);ls.forEach((l,j)=>ctext(l,48+j*8));ctext(`REWARD ${b.g} ¤`,84);ctext(has?'EARNED':'LOCKED',94);softkey('Back')}}}
 function Eras(sel=Math.max(0,ERAS.findIndex(e=>e.id===era().id))){const L=List('Eras',()=>ERAS.map(e=>({t:e.n,r:era().id===e.id?'►':!eraOpen(e)&&!(DEV&&e.scr)?kfmt(e.xp):eraPlayable(e)?'':'Soon'})),
  (i)=>{const e=ERAS[i];if(!eraOpen(e)&&!(DEV&&e.scr)){popup(`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}if(!eraPlayable(e)){popup('SOON!');return}
-  S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup(e.n.toUpperCase().slice(0,14))},()=>go(MainMenu(3)),sel);
+  S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup(e.n.toUpperCase().slice(0,14))},()=>go(MainMenu(2)),sel);
  const d=L.draw;L.draw=()=>{d();const y=60;ink();ctext('EXPERIENCE',y);ctext(`${S.xp} XP`,y+8);xpBar(y+16);const n=nextEra();ctext(n?`${n.n.split(' ')[0]}: ${kfmt(n.xp)}`:'ALL OPEN',y+24);};return L}
 const Records=()=>List('Records',()=>Object.entries(GAMES).map(([k,g])=>({t:g.n,r:S.un.includes(k)?String(S.best[k]??'-'):'Locked'})),()=>{},()=>go(ScoresMenu(1)),0,'');
 
-const Settings=(sel=0)=>List('Settings',()=>[{t:'Sound',r:S.mute?'Off':'On'},{t:'Key sound',r:S.kt?'On':'Off'},{t:'VHS effect',r:S.vhs?'On':'Off'}],i=>{if(i===0)S.mute=!S.mute;else if(i===1)S.kt=!S.kt;else{S.vhs=!S.vhs;applyVhs()}save();beep(900,.05)},()=>go(MainMenu(6)),sel,'Change');
+const Settings=(sel=0)=>List('Settings',()=>[{t:'Sound',r:S.mute?'Off':'On'},{t:'Key sound',r:S.kt?'On':'Off'},{t:'VHS effect',r:S.vhs?'On':'Off'}],i=>{if(i===0)S.mute=!S.mute;else if(i===1)S.kt=!S.kt;else{S.vhs=!S.vhs;applyVhs()}save();beep(900,.05)},()=>go(MainMenu(5)),sel,'Change');
 
-const Shop=(sel=0)=>List(()=>`Shop ¤${S.gold}`,()=>[{t:'Skins'},{t:'Screens'},{t:'Ringtones'}],i=>go([SkinGames,ScreenEras,ShopTones][i]()),()=>go(MainMenu(4)),sel);
+const Shop=(sel=0)=>List(()=>`Shop ¤${S.gold}`,()=>[{t:'Skins'},{t:'Screens'},{t:'Ringtones'}],i=>go([SkinGames,ScreenEras,ShopTones][i]()),()=>go(MainMenu(3)),sel);
 function ScreenEras(sel=Math.max(0,ERAS.findIndex(e=>e.id===era().id))){const usable=e=>(eraOpen(e)||DEV&&e.scr)&&eraPlayable(e);
  return List('Screens',()=>ERAS.map(e=>({t:e.n,r:usable(e)?(era().id===e.id?'► ':'')+Object.keys(eraScr(e)).length:!eraOpen(e)?kfmt(e.xp):'Soon'})),
  i=>{const e=ERAS[i];if(!usable(e)){popup(eraOpen(e)?'SOON!':`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}go(EraScreens(i))},()=>go(Shop(1)),sel)}
@@ -633,7 +607,7 @@ const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} gold`:ERAS.find(e=>e.
 const roadKind=s=>s.k==='g'?'NEW GAME':s.k==='a'?'GOLD':'NEW ERA';
 const pendingRoad=()=>ROAD.slice(S.rd||0).filter(s=>S.xp>=s.xp);
 const nextRoad=()=>ROAD[S.rd||0];
-function claim(s){S.rd=(S.rd||0)+1;if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v);if(s.k==='a')S.gold+=s.v;save()}
+function claim(s){S.rd=(S.rd||0)+1;if(s.k==='g'){if(!S.un.includes(s.v))S.un.push(s.v);S.jq=(S.jq||[]).concat(s.v)}if(s.k==='a')S.gold+=s.v;save()}
 /* chest scene: shows every pending step one by one, then calls done() */
 function Chest(done){let st=pendingRoad()[0],ph=0,t=0;if(!st)return{noBack:true,quiet:true,update(){done()},draw(){}};
  const more=()=>pendingRoad().length?go(Chest(done)):done();
@@ -657,10 +631,55 @@ function EraShift(e,done){let t=0;const nm=e.n.toUpperCase();return{noBack:true,
   else{const p=Math.min(1,(t-34)/40);ctext('NEW ERA',30);ctext(nm,44,1,tw(nm)*2<62?2:1);for(let i=0;i<5;i++){INK=2+i;rect(12+i*9,66,7,7)}INK=1;
    for(let i=0;i<W*H;i++)if(NZ[i]>p)buf[i]=NZ[(i*13)%(W*H)]<.08?1:0;ink();if(t>80)softkey(TOUCH?'Tap':'Enter')}}}}
 const Journey=(sel=Math.min(ROAD.length-1,S.rd||0))=>{const L=List(()=>`Journey ${kfmt(S.xp)}`,()=>ROAD.map((s,i)=>i<(S.rd||0)?{t:roadName(s),r:'+'}:i===(S.rd||0)?{t:'CHEST',r:kfmt(s.xp)}:{t:'? ? ?',r:kfmt(s.xp)}),
- i=>{const s=ROAD[i];popup(i<(S.rd||0)?roadKind(s):`${kfmt(s.xp)} XP`)},()=>go(MainMenu(2)),sel,'');return L};
+ i=>{const s=ROAD[i];popup(i<(S.rd||0)?roadKind(s):`${kfmt(s.xp)} XP`)},()=>go(JourneyHub()),sel,'');return L};
+/* ================= journey hub (story mode): Bit tells the story, the story picks the next stop ================= */
+const STORY={
+ start:["Hi! I'm Bit.","I escaped from an old LCD screen.","Help me travel through the eras!"],
+ renkli:["Whoa, colors!","I'm not just green anymore.","Let's see what comes next."],
+ b16:["16 bits!","Everything looks so sharp now.","Consoles, here we come."],
+ b32:["So smooth...","My edges are round now!","Keep going, the future is close."],
+ d25:["The world is tilting!","Is this... depth?","Next stop: real 3D."],
+ vox:["I'm made of cubes now!","Pixels with depth. Neat."],
+ lp:["Polygons!","I feel so sharp."],
+ hd:["This is it. Real 3D.","Thank you for the ride!"],
+ j10:["Ten stops already!","You're a natural."],
+ j50:["Fifty stops!","No going back to the LCD."],
+ j100:["A hundred stops!","We make a great team."]};
+const storyGame=id=>[`A new game: ${GAMES[id].n}!`,"Let's give it a try."];
+const lastEra=()=>{let e='lcd';ROAD.slice(0,S.rd||0).forEach(st=>{if(st.k==='e')e=st.v});return e};
+const beats=()=>{const b=['start'];ROAD.slice(0,S.rd||0).forEach(st=>{if(st.k==='e'&&STORY[st.v]&&ERAS.find(e=>e.id===st.v).ready)b.push(st.v);if(st.k==='g'&&GAMES[st.v])b.push('g:'+st.v)});for(const n of[10,50,100])if((S.js||0)>=n)b.push('j'+n);return b};
+/* next stop: a newly unlocked game first, otherwise any playable game but the last one */
+function nextStop(){const pl=playable();if(S.nx&&pl.includes(S.nx))return S.nx;
+ S.jq=(S.jq||[]).filter(k=>GAMES[k]&&S.un.includes(k));const q=S.jq.find(k=>pl.includes(k));let id;
+ if(q){id=q;S.jq=S.jq.filter(k=>k!==q)}else{const c=pl.filter(k=>k!==S.jl);id=c.length?c[r(c.length)]:pl[0]}S.nx=id;save();return id}
+function detour(){const pl=playable(),c=pl.filter(k=>k!==S.nx&&k!==S.jl),d=c.length?c:pl.filter(k=>k!==S.nx);if(d.length){S.nx=d[r(d.length)];save()}}
+const dbl2=a=>a.flatMap(row=>{const w=[...row].map(c=>c+c).join('');return[w,w]});
+let BITP=null,BITB;
+function drawBit(x,y,blink){if(!BITP){BITP=dbl2(BIT);BITB=dbl2(BIT.map((row,j)=>j===2?'######':row))}const s=blink?BITB:BITP;
+ if(is32()){const E=P32();bg32();hiDrawn=true;const c=up4(s,ROLES.oyuncu||2,E);if(is25()){hx.fillStyle='rgba(0,0,0,.3)';hx.beginPath();hx.ellipse((x+6)*Z,(y+13)*Z,7*Z,1.6*Z,0,0,7);hx.fill()}put(c,x,y)}
+ else{ink('oyuncu');spr2(s,x,y);ink()}}
+function JourneyHub(){const all=beats();if(!S.sb){const le=lastEra();S.sb=all.filter(k=>k!=='start'&&k!==le)}
+ const todo=all.filter(k=>!S.sb.includes(k)),pages=todo.flatMap(k=>k.startsWith('g:')?storyGame(k.slice(2)):STORY[k]);
+ let pg=0,t=0,sel=0;const talking=()=>pg<pages.length,fin=()=>{pg=pages.length;for(const k of todo)if(!S.sb.includes(k))S.sb.push(k);save()};
+ if(!pages.length)fin();
+ const play=()=>{R={q:[nextStop()],i:0,res:[],j:1};go(Intro())};
+ const OPT=[['Play',play],['Detour',()=>{detour();beep(900,.05);t=0}],['Road',()=>go(Journey())]],OY=70;
+ return{hub:true,
+ enter(){if(pendingRoad().length)setTimeout(()=>{if(scene&&scene.hub)go(Chest(()=>go(JourneyHub())))},0)},
+ update(){t++;if(talking()){if(t>6&&(P.ok()||P.a())){const full=wrap(pages[pg],15).join(' ').length;if(t*1.5<full)t=999;else{pg++;t=0;beep(700,.03);if(!talking())fin()}}else if(P.back())fin();return}
+  if(P.u())sel=(sel+2)%3;if(P.d())sel=(sel+1)%3;if(P.ok())OPT[sel][1]();else if(P.back())go(MainMenu(0))},
+ tap(x,y){if(talking()){tapKey('ok');return true}const j=Math.floor((y-OY)/8);if(j>=0&&j<3){sel=j;if(S.kt)beep(1050,.04);OPT[j][1]()}else if(y>=H-10)OPT[sel][1]();return true},
+ draw(){titleBar('Journey');const tk=talking(),bob=tk?(t>>2)&1:(FR>>4)&1;drawBit(26,11-bob,!tk&&FR%120<6);
+  box(1,29,62,28);rect(31,28,2,1,0);px(30,28);px(33,28);px(31,27);px(32,27);
+  const msg=tk?pages[pg]:`Stop ${(S.js||0)+1}. Next up: ${GAMES[nextStop()].n}!`,ls=wrap(msg,15).slice(0,3);let n=tk?Math.floor(t*1.5):999;
+  ls.forEach((l,k)=>{const v=l.slice(0,Math.max(0,n));n-=l.length+1;text(v,3,32+k*8)});
+  if(tk&&n>=0&&(FR>>3)&1)rect(57,52,3,2);
+  xpBar(61);
+  if(tk){ctext(`${pg+1}/${pages.length}`,OY+4);softkey(TOUCH?'Tap':'Next')}
+  else{OPT.forEach(([nm],j)=>{const y=OY+j*8;if(j===sel)rect(0,y,W,7);ctext(nm.toUpperCase(),y+1,j===sel?0:1)});ctext(era().n.toUpperCase(),OY+26);softkey('Select')}}}}
+
 
 /* ================= badges ================= */
-const tours=()=>S.tours||0;
 const BADGES=[
  {k:'ilk',n:'First Step',d:'Finish your first game.',g:20,c:x=>x.id},
  {k:'yilan',n:'Long Snake',d:'Snake: reach length 25.',g:60,c:x=>x.id==='yilan'&&x.st.len>=25},
@@ -677,9 +696,9 @@ const BADGES=[
   {k:'cag25',n:'Tilted',d:'Unlock the 2.5D era.',g:600,c:()=>S.xp>=ERAS[4].xp},
  {k:'hopper',n:'Frog Legs',d:'Hopper: reach row 50.',g:150,c:x=>x.id==='hopper'&&x.st.rows>=50},
  {k:'cag32',n:'Era Jumper',d:'Unlock the 32-bit era.',g:500,c:()=>S.xp>=ERAS[3].xp},
- {k:'tur4',n:'Tourist',d:'Finish a 4-game tour.',g:50,c:x=>x.tour>=4},
- {k:'tur8',n:'Marathoner',d:'Finish an 8-game tour.',g:150,c:x=>x.tour>=8},
- {k:'tur10',n:'Regular',d:'Finish 10 tours.',g:120,c:()=>tours()>=10},
+ {k:'tur4',n:'Tourist',d:'Make 10 journey stops.',g:50,c:()=>(S.js||0)>=10},
+ {k:'tur8',n:'Traveler',d:'Make 50 journey stops.',g:150,c:()=>(S.js||0)>=50},
+ {k:'tur10',n:'Globetrotter',d:'Make 150 journey stops.',g:300,c:()=>(S.js||0)>=150},
  {k:'rekor',n:'Record Setter',d:'Set records in 5 games.',g:100,c:()=>Object.keys(S.best).length>=5},
  {k:'stil',n:'Stylish',d:'Buy a skin.',g:40,c:()=>SKINSETS.some(k=>S[k.own].length>1)},
  {k:'koleksiyon',n:'Collector',d:'Unlock every game.',g:200,c:()=>Object.keys(GAMES).every(k=>S.un.includes(k))},
@@ -1077,7 +1096,7 @@ S.un=S.un.filter(k=>GAMES[k]);for(let i=0;i<(S.rd||0);i++){const s=ROAD[i];if(s.
 if(S.rd==null){S.rd=0;while(S.rd<ROAD.length&&S.xp>=ROAD[S.rd].xp){const s=ROAD[S.rd];if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v);S.rd++}}
 if(DEV){S.un=Object.keys(GAMES);S.lcds=Object.keys(LCDS);for(const k of SKINSETS)S[k.own]=Object.keys(k.SET);S.tones=Object.keys(TONES);S.gold=Math.max(S.gold,99999);save()}
 resize();applySkin();applyVhs();go(Standby());requestAnimationFrame(loop);
-window.__t={scn:{MainMenu,GamePick,Journey,Shop,SkinGames,ScreenEras,EraScreens:()=>EraScreens(1),ShopTones,ScoresMenu,Scores,Records,Badges,Settings,Eras,Intro,Standby,EraShift:()=>EraShift(ERAS[2],()=>go(MainMenu())),Chest:()=>Chest(()=>go(MainMenu()))},dbg:{up4,P32,S16,TOPEN,KOSEN,CARR16,TREE,shipArt,blobArt,alienArt,ART32,BG32},cont:()=>scene.gm&&scene.gm.scene?contCheck(scene.gm.scene()):null,go,GameScene,startRun,S,GAMES,Badges,BadgeInfo,Eras,Final,Result,applySkin,setR:v=>R=v,get R(){return R},get scene(){return scene}};
+window.__t={scn:{MainMenu,GamePick,Journey,JourneyHub,JStats,Shop,SkinGames,ScreenEras,EraScreens:()=>EraScreens(1),ShopTones,ScoresMenu,Records,Badges,Settings,Eras,Intro,Standby,EraShift:()=>EraShift(ERAS[2],()=>go(MainMenu())),Chest:()=>Chest(()=>go(MainMenu()))},dbg:{up4,P32,S16,TOPEN,KOSEN,CARR16,TREE,shipArt,blobArt,alienArt,ART32,BG32},cont:()=>scene.gm&&scene.gm.scene?contCheck(scene.gm.scene()):null,go,GameScene,S,GAMES,Badges,BadgeInfo,Eras,Result,nextStop,applySkin,setR:v=>R=v,get R(){return R},get scene(){return scene}};
 }
 </script>
 </body>

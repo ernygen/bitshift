@@ -29,7 +29,7 @@ Her alt adım bitince işaretlenir.
 - [x] **A1. Mimari:** nesne listesi arayüzü, çağ çizici tablosu, küçültme testi; Yarış 32-bit'te üstten görünüme döner, Koşucu 16-bit kimliğine bağlanır
 - [x] **A2. (6B)** Kalan oyunların 32-bit çizimi
 - [x] **A3. 2.5D çağı:** eğik perspektifli zemin, katmanlı derinlik, yeni oyun, çağ geçiş animasyonu
-- [ ] **A3.5 Journey (hikaye modu):** Random Tour ana menüden kalkar, yerine Journey gelir.
+- [x] **A3.5 Journey (hikaye modu):** Random Tour ana menüden kalkar, yerine Journey gelir.
   - İlerleme puanla (XP) olur, mevcut sandık yolu korunur. Sıradaki oyunu hikaye seçer ("Next stop: Flap"), oynanan oyunun XP'si yolu ilerletir.
   - Kısa diyaloglar: ana karakter **Bit** (LCD'den kaçan piksel yaratık). Duraklar arasında 1–3 satırlık konuşmalar. Çağ atladıkça Bit'in sprite'ı da gelişir (süreklilik kuralı).
   - Turlar tablosu yerine yolculuk ilerlemesi gelir; tur rozetleri (Tourist, Marathoner, Regular) hikaye rozetlerine dönüşür.
@@ -62,3 +62,11 @@ Her alt adım bitince işaretlenir.
 - Her alt adım test edilmiş ve çalışır durumda biter (Playwright regresyon: t9, t14, t17, t19, t23, t25 ve yenileri).
 - Her aşama sonunda: artifact yayını ve git push. APK sadece kullanıcı isterse gönderilir (kullanıcı kararı).
 - Artifact slug: 2f35b422-76eb-4943-9e1a-5969ee8855f6
+
+### A3.5 notları
+- Ana menü: Journey / Pick a game / Eras / Shop / Scores / Settings. Random tour, CountSel, Final, tur bonusu ve isim girişi kaldırıldı.
+- JourneyHub: Bit portresi (BIT sprite'ı 2x; 32-bit ve sonrasında up4, 2.5D'de gölge), konuşma balonu (daktilo efekti), XP çubuğu, Play / Detour / Road.
+- Sıradaki durak (S.nx): sandıktan yeni çıkan oyun önce (S.jq), yoksa son oynanan (S.jl) hariç rastgele oynanabilir oyun. Detour yeniden seçer.
+- Hikaye: STORY tablosu (start, çağlar, yeni oyunlar 'g:id', durak sayısı j10/j50/j100). Görülenler S.sb'de; eski oyuncular için ilk girişte sadece 'start' + son çağ gösterilir. Durak sayısı S.js.
+- Scores > Journey: durak, XP, çağ, sandık, oyun sayısı. Tur rozetleri: Tourist 10, Traveler 50, Globetrotter 150 durak (anahtarlar tur4/tur8/tur10 korunur).
+- Fontta kesme işareti (') eklendi. Test: t37 (hub akışı).
