@@ -191,7 +191,10 @@ const ERAS=[
   pastel:{n:'Pastel',pal:{bg:'#ffd6a5',bg2:'#fdffb6',grid:'#ffffff',1:'#2b2d42',2:'#ef476f',3:'#7b2cbf',4:'#ffc145',5:'#8d6e63',6:'#f77f00',7:'#80c99a'}},
   dawn:{n:'Dawn',pal:{bg:'#355070',bg2:'#eaac8b',grid:'#ffffff',1:'#fff4e6',2:'#56cfe1',3:'#e56b6f',4:'#ffd166',5:'#6d597a',6:'#f4a261',7:'#6a8caf'}},
   mint:{n:'Mint',pal:{bg:'#a8e6cf',bg2:'#f1fff7',grid:'#ffffff',1:'#1b3a4b',2:'#ff8b94',3:'#5e60ce',4:'#ffc145',5:'#8a7968',6:'#ff6f59',7:'#7cc6a4'}}}},
-  {id:'hd',n:'Modern HD',xp:90000}
+  {id:'hd',n:'Modern HD',xp:90000,ready:true,b16:true,b32:true,vox:true,lp:true,hd:true,tilt:42,ctop:32,svt:-20,scr:{
+  studio:{n:'Studio',pal:{bg:'#1e2a3a',bg2:'#8fb8de',grid:'#ffffff',1:'#f5f7fa',2:'#ff5a36',3:'#7a5cff',4:'#ffd23f',5:'#8b6b4a',6:'#ff2e63',7:'#4caf7a'}},
+  sunny:{n:'Sunny',pal:{bg:'#4aa8ff',bg2:'#e6f4ff',grid:'#ffffff',1:'#14213d',2:'#fb5607',3:'#8338ec',4:'#ffbe0b',5:'#9c6644',6:'#ff006e',7:'#55a630'}},
+  night:{n:'Night',pal:{bg:'#0b0c1a',bg2:'#2b2d5a',grid:'#ffffff',1:'#eeeeff',2:'#00e5ff',3:'#ff3d71',4:'#ffe14d',5:'#6c5b7b',6:'#ff8c42',7:'#3a4a7a'}}}}
 ];
 const eraOpen=e=>S.xp>=e.xp;
 const eraPlayable=e=>e.ready||(DEV&&!!e.scr);
@@ -406,8 +409,8 @@ function vxInit(){try{const c=document.createElement('canvas');c.width=HW*2;c.he
   const gl=c.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true});if(!gl)throw 0;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
   const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p};
-  const PROJ=`uniform vec4 K;uniform vec2 SC;uniform vec4 Q;
-vec4 proj(vec3 q){if(Q.w>.5){float u=q.x-Q.x,v=q.y-Q.y,h=q.z-1.5,ca=cos(Q.z),sa=sin(Q.z),u2=u*ca+h*sa,d=-u*sa+h*ca,v2=v*.96-d*.28;return vec4((Q.x+u2)/32.-1.,1.-(Q.y+v2)/56.,-d/60.,1.);}float X=q.x-32.,Y=q.y-56.,H=q.z,w=K.y-Y*SC.x-H*SC.y;return vec4(K.x*X/32.,w*(1.-K.z/56.)-K.x*(Y*SC.y-H*SC.x)/56.,(w-K.y)/140.*w,w);}`;
+  const PROJ=`uniform vec4 K;uniform vec2 SC;uniform vec4 Q;uniform mat4 MV;
+vec4 proj(vec3 q){if(Q.w>1.5)return MV*vec4(q,1.);if(Q.w>.5){float u=q.x-Q.x,v=q.y-Q.y,h=q.z-1.5,ca=cos(Q.z),sa=sin(Q.z),u2=u*ca+h*sa,d=-u*sa+h*ca,v2=v*.96-d*.28;return vec4((Q.x+u2)/32.-1.,1.-(Q.y+v2)/56.,-d/60.,1.);}float X=q.x-32.,Y=q.y-56.,H=q.z,w=K.y-Y*SC.x-H*SC.y;return vec4(K.x*X/32.,w*(1.-K.z/56.)-K.x*(Y*SC.y-H*SC.x)/56.,(w-K.y)/140.*w,w);}`;
   const cubeP=prog(`#version 300 es
 layout(location=0) in vec3 p;layout(location=1) in vec3 a;layout(location=2) in vec4 ip;layout(location=3) in vec3 ic;
 ${PROJ}
@@ -422,7 +425,7 @@ vec3 c=col*mix(.78,1.,smoothstep(0.,.14,e));o=vec4(mix(c,F,fg*fg*.38),1.);}`);
 layout(location=0) in vec2 p;
 ${PROJ}
 uniform float FS;out vec2 t;out float fg;
-void main(){gl_Position=proj(vec3(p,0.));t=p/vec2(64.,112.);fg=clamp((112.-p.y)/112.,0.,1.)*FS;}`,
+void main(){gl_Position=proj(vec3(p,0.));t=p/vec2(64.,112.);fg=Q.w>1.5?clamp((gl_Position.w-40.)/90.,0.,1.)*1.6:clamp((112.-p.y)/112.,0.,1.)*FS;}`,
 `#version 300 es
 precision mediump float;in vec2 t;in float fg;uniform sampler2D T;uniform vec3 F;uniform float LP;out vec4 o;
 void main(){vec2 c=clamp(t,vec2(.0005),vec2(.9995));vec3 b=texture(T,c).rgb;float out_=step(1.,abs(t.x-.5)*2.);
@@ -436,10 +439,11 @@ b*=1.-out_*.25;o=vec4(mix(b,F,fg*fg*.5),1.);}`);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
   const ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,28,0);gl.vertexAttribDivisor(2,1);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,3,gl.FLOAT,false,28,16);gl.vertexAttribDivisor(3,1);
   const fvao=gl.createVertexArray();gl.bindVertexArray(fvao);const fb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,fb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-40,0,104,0,104,112,-40,0,104,112,-40,112]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.bindVertexArray(null);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);
+  const bvao=gl.createVertexArray();gl.bindVertexArray(bvao);const bb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-90,-100,154,-100,154,170,-90,-100,154,170,-90,170]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);VX.bvao=bvao;gl.bindVertexArray(null);
   const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   const U=(p,n)=>gl.getUniformLocation(p,n);
-  Object.assign(VX,{PROJ,gl,cv:c,cubeP,floorP,vao,fvao,ib,tex,uC:{K:U(cubeP,'K'),SC:U(cubeP,'SC'),F:U(cubeP,'F'),SH:U(cubeP,'SH'),FS:U(cubeP,'FS'),Q:U(cubeP,'Q')},uF:{K:U(floorP,'K'),SC:U(floorP,'SC'),F:U(floorP,'F'),T:U(floorP,'T'),FS:U(floorP,'FS'),LP:U(floorP,'LP')}});
+  Object.assign(VX,{PROJ,gl,cv:c,cubeP,floorP,vao,fvao,ib,tex,uC:{K:U(cubeP,'K'),SC:U(cubeP,'SC'),F:U(cubeP,'F'),SH:U(cubeP,'SH'),FS:U(cubeP,'FS'),Q:U(cubeP,'Q')},uF:{K:U(floorP,'K'),SC:U(floorP,'SC'),F:U(floorP,'F'),T:U(floorP,'T'),FS:U(floorP,'FS'),LP:U(floorP,'LP'),Q:U(floorP,'Q'),MV:U(floorP,'MV')}});
   /* hi-res canvases: floor backdrop + piece layer, and their 64x112 shrinks */
   [VX.fc,VX.fx]=mkc(HW,HH);[VX.lc,VX.lx]=mkc(HW,HH);[VX.sc,VX.sx]=mkc(W,H);[VX.qc,VX.qx]=mkc(W,H);VX.sx.imageSmoothingEnabled=true;VX.qx.imageSmoothingEnabled=true;VX.sx.imageSmoothingQuality='high';VX.qx.imageSmoothingQuality='high';
   return true}catch(e){VX.fail=true;console.log('voxel off',e);return false}}
@@ -481,12 +485,12 @@ function vxEnd(E,sp,grid,sv){hx=hc.getContext('2d');const sq=VX.sx,qq=VX.qx,LP=i
  /* draw */
  const gl=VX.gl,[f,D,cy,s,c]=vxCam(sv),fs=sv?.25:1,F=vxRGB(E.bg2||E.bg);gl.viewport(0,0,VX.cv.width,VX.cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
  gl.useProgram(VX.floorP);gl.uniform4f(VX.uF.K,f,D,cy,0);gl.uniform2f(VX.uF.SC,s,c);gl.uniform3f(VX.uF.F,...F);gl.uniform1f(VX.uF.FS,fs);gl.uniform1f(VX.uF.LP,LP?1:0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,VX.tex);const flt=LP?gl.LINEAR:gl.NEAREST;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,flt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,flt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,LP?VX.fc:VX.sc);gl.uniform1i(VX.uF.T,0);
- gl.bindVertexArray(VX.fvao);gl.drawArrays(gl.TRIANGLES,0,6);
- if(LP)lpDraw([f,D,cy,s,c],F,fs);
+ gl.uniform4f(VX.uF.Q,0,0,0,VX.d3?2:0);if(VX.d3)gl.uniformMatrix4fv(VX.uF.MV,false,VX.d3);if(!VX.d3side){gl.bindVertexArray(VX.d3?VX.bvao:VX.fvao);gl.drawArrays(gl.TRIANGLES,0,6)}
+ if(LP)lpDraw([f,D,cy,s,c],F,fs,VX.d3?[0,0,0,2]:null);
  else if(VX.n){gl.useProgram(VX.cubeP);gl.uniform4f(VX.uC.K,f,D,cy,0);gl.uniform2f(VX.uC.SC,s,c);gl.uniform3f(VX.uC.F,...F);gl.uniform1f(VX.uC.FS,fs);gl.uniform1fv(VX.uC.SH,sv?VSH.sv:VSH.fl);gl.uniform4f(VX.uC.Q,0,0,0,0);gl.bindVertexArray(VX.vao);gl.bindBuffer(gl.ARRAY_BUFFER,VX.ib);gl.bufferData(gl.ARRAY_BUFFER,VX.inst.subarray(0,VX.n*7),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,30,VX.n)}
  gl.bindVertexArray(null);
  /* sky behind the board, then the voxel picture is laid over it in render() */
- const gr=hx.createLinearGradient(0,0,0,HH*.4);gr.addColorStop(0,mix2(E.bg,'#000000',.3));gr.addColorStop(1,E.bg2||E.bg);hx.fillStyle=gr;hx.fillRect(0,0,HW,HH);hiDrawn=true;VX.drawn=true}
+ if(VX.d3side){hx.drawImage(VX.fc,0,0)}else{const gr=hx.createLinearGradient(0,0,0,HH*(VX.d3?.5:.4));gr.addColorStop(0,mix2(E.bg,'#000000',.3));gr.addColorStop(1,E.bg2||E.bg);hx.fillStyle=gr;hx.fillRect(0,0,HW,HH)}hiDrawn=true;VX.drawn=true}
 /* voxel models alone (no floor) over whatever the page drew, e.g. Bit in the journey hub */
 function vxSolo(sp,E,yaw=0){if(isLP())return lpSolo(sp,E,yaw);VX.n=0;for(const o of sp){const md=vxModel(o.s,o.r||1,E,o.c);for(const v of md)vxPush(o.x+v[0],o.y+v[1],0,v[2],v[3],v[4],v[5])}
  const gl=VX.gl,[f,D,cy,s,c]=vxCam(1);gl.viewport(0,0,VX.cv.width,VX.cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
@@ -495,7 +499,7 @@ function lpSolo(sp,E,yaw){lpInit();LPB.n=0;const o0=sp[0];for(const o of sp)lpAd
  gl.viewport(0,0,VX.cv.width,VX.cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  lpDraw(vxCam(1),[0,0,0],0,[o0.x+Math.max(...m0.map(v=>v[0]+1))/2,o0.y+Math.max(...m0.map(v=>v[1]+1))/2,yaw,1]);VX.drawn=true;VX.nohud=true}
 /* one game frame in the voxel era */
-function voxFrame(g,id){const E=P32(),sv=GAMES[id].sv;vxBegin(E);
+function voxFrame(g,id){const E=P32(),sv=GAMES[id].sv,d3=isHD()&&GAMES[id].d3;VX.d3=d3?hdMatrix(id,g):null;VX.d3side=d3==='side';vxBegin(E);
  if(g.scene){const sc=g.scene();(BG32[sc.bg]||bg32)(sc,E);vxPieces();const sp=[];for(const o of sc.objs){if(o.s&&!ART32[o.k])sp.push(o);else(ART32[o.k]||art32)(o,E,sc)}vxEnd(E,sp,null,sv);if(sc.hud)sc.hud()}
  else{g.draw();(BG32[GAMES[id].b32]||bg32)(g.bgs?g.bgs():{t:FR,cam:0},E);const gr=new Uint8Array(W*H),cols={};
   for(let i=7*W;i<W*H;i++)if(buf[i]&&role[i]!==1){gr[i]=role[i];buf[i]=0}for(const k of[2,3,4,5,6,7])cols[k]=vxRGB(E[k]||E[1]);vxEnd(E,[],{g:gr,c:cols},sv)}}
@@ -509,7 +513,7 @@ function lpTri(out,a,b,c,col,hx_,hy,hz){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-
  const sh=.52+.6*Math.max(0,nx*LPL[0]+ny*LPL[1]+nz*LPL[2]);for(const p of[a,b,c])out.push(p[0],p[1],p[2],col[0]*sh,col[1]*sh,col[2]*sh)}
 const lpHc=d=>1+.9*Math.min(d,3);
 /* m: occupancy, hc: cell heights, cols: rgb per cell; vertices at (ox+i, oy+j) */
-function lpField(out,m,hc,cols,w,h,ox=0,oy=0,flat=0){const occ=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y*w+x],W1=w+1,ch=new Float32Array(W1*(h+1));
+function lpField(out,m,hc,cols,w,h,ox=0,oy=0,flat=0){const occ=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y*w+x],W1=w+1,ch=new Float32Array(W1*(h+1)),sm=isHD()&&!flat;
  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){let s=0,n=0,e=false;for(const[dx,dy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const x=i+dx,y=j+dy;if(occ(x,y)){s+=hc[y*w+x];n++}else e=true}
   ch[j*W1+i]=!n?0:flat?s/n:e?.3+.35*s/n:s/n}
  const V=(i,j)=>[ox+i,oy+j,ch[j*W1+i]],B=(p)=>[p[0],p[1],0];
@@ -517,14 +521,14 @@ function lpField(out,m,hc,cols,w,h,ox=0,oy=0,flat=0){const occ=(x,y)=>x>=0&&y>=0
   /* corners clockwise: TL TR BR BL; an outer corner of the silhouette is cut */
   const cut=[!occ(x-1,y)&&!occ(x,y-1)&&!occ(x-1,y-1),!occ(x+1,y)&&!occ(x,y-1)&&!occ(x+1,y-1),!occ(x+1,y)&&!occ(x,y+1)&&!occ(x+1,y+1),!occ(x-1,y)&&!occ(x,y+1)&&!occ(x-1,y+1)],nc=cut.filter(Boolean).length;
   const C=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],keep=nc===1&&!flat?C.filter((_,k)=>!cut[k]):C,P=keep.map(([i,j])=>V(i,j));
-  if(P.length===4){if((x+y)&1){lpTri(out,P[0],P[1],P[2],col,0,0,1);lpTri(out,P[0],P[2],P[3],col,0,0,1)}else{lpTri(out,P[0],P[1],P[3],col,0,0,1);lpTri(out,P[1],P[2],P[3],col,0,0,1)}}
-  else lpTri(out,P[0],P[1],P[2],col,0,0,1);
+  const NS=sm?keep.map(([i,j])=>{const H_=(a,b)=>a<0||b<0||a>w||b>h?0:ch[b*W1+a];return v3.norm([-(H_(i+1,j)-H_(i-1,j))*.5,-(H_(i,j+1)-H_(i,j-1))*.5,1])}):null,T=(a,b,c)=>sm?lpTriS(out,P[a],P[b],P[c],col,NS[a],NS[b],NS[c]):lpTri(out,P[a],P[b],P[c],col,0,0,1);
+  if(P.length===4){if((x+y)&1){T(0,1,2);T(0,2,3)}else{T(0,1,3);T(1,2,3)}}else T(0,1,2);
   /* walls on the outline */
   const cx=x+.5,cy=y+.5;for(let k=0;k<keep.length;k++){const a=keep[k],b=keep[(k+1)%keep.length],diag=a[0]!==b[0]&&a[1]!==b[1];let wall=diag;
    if(!diag){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=Math.sign(mx-cx)*(mx!==cx),ny=Math.sign(my-cy)*(my!==cy);wall=!occ(x+nx,y+ny)}
    if(!wall)continue;const pa=V(...a),pb=V(...b),hx_=(a[0]+b[0])/2-cx,hy=(a[1]+b[1])/2-cy;lpTri(out,pa,pb,B(pb),col,hx_,hy,0);lpTri(out,pa,B(pb),B(pa),col,hx_,hy,0)}}}
 /* cached mesh of a low-res sprite, local coordinates */
-function lpModel(s,base,E,c){const key=`lp|${s.join('/')}|${base}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
+function lpModel(s,base,E,c){const key=`lp${isHD()?'h':''}|${s.join('/')}|${base}|${c||E[base]}|${E[1]}${E[2]}${E[3]}${E[4]}${E[5]}${E[6]}${E[7]}`;if(SPC.has(key))return SPC.get(key);
  const{g,w,h}=roleGrid(s,base),d=vxDist(g,w,h),hc=new Float32Array(w*h),cols=[],col=k=>k===EYE?'#1a1424':k===base&&c?c:FIXN[k]||E[k]||E[1];
  for(let i=0;i<w*h;i++){hc[i]=lpHc(d[i]);cols.push(g[i]?vxRGB(col(g[i])):null)}const out=[];lpField(out,g,hc,cols,w,h);const a=new Float32Array(out);SPC.set(key,a);return a}
 const LPB={a:new Float32Array(6*30000),n:0};
@@ -536,12 +540,36 @@ function lpInit(){const gl=VX.gl;if(VX.meshP)return;const PROJ=VX.PROJ;
 layout(location=0) in vec3 p;layout(location=1) in vec3 c;
 ${PROJ}
 uniform float FS;out vec3 col;out float fg;
-void main(){gl_Position=proj(p);col=c;fg=clamp((112.-p.y)/112.,0.,1.)*FS;}`));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#version 300 es
+void main(){gl_Position=proj(p);col=c;fg=Q.w>1.5?clamp((gl_Position.w-40.)/90.,0.,1.)*1.6:clamp((112.-p.y)/112.,0.,1.)*FS;}`));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#version 300 es
 precision mediump float;in vec3 col;in float fg;uniform vec3 F;out vec4 o;void main(){o=vec4(mix(col,F,fg*fg*.38),1.);}`));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);gl.bindVertexArray(null);
- const U=n=>gl.getUniformLocation(p,n);Object.assign(VX,{meshP:p,meshVao:vao,meshB:b,uM:{K:U('K'),SC:U('SC'),F:U('F'),FS:U('FS'),Q:U('Q')}})}
-function lpDraw(cam,F,fs,q){const gl=VX.gl,[f,D,cy,s,c]=cam;if(!LPB.n)return;gl.useProgram(VX.meshP);gl.uniform4f(VX.uM.K,f,D,cy,0);gl.uniform2f(VX.uM.SC,s,c);gl.uniform3f(VX.uM.F,...F);gl.uniform1f(VX.uM.FS,fs);gl.uniform4f(VX.uM.Q,...(q||[0,0,0,0]));
+ const U=n=>gl.getUniformLocation(p,n);Object.assign(VX,{meshP:p,meshVao:vao,meshB:b,uM:{K:U('K'),SC:U('SC'),F:U('F'),FS:U('FS'),Q:U('Q'),MV:U('MV')}})}
+function lpDraw(cam,F,fs,q){const gl=VX.gl,[f,D,cy,s,c]=cam;if(!LPB.n)return;gl.useProgram(VX.meshP);gl.uniform4f(VX.uM.K,f,D,cy,0);gl.uniform2f(VX.uM.SC,s,c);gl.uniform3f(VX.uM.F,...F);gl.uniform1f(VX.uM.FS,fs);gl.uniform4f(VX.uM.Q,...(q||[0,0,0,0]));if(VX.d3)gl.uniformMatrix4fv(VX.uM.MV,false,VX.d3);
  gl.bindVertexArray(VX.meshVao);gl.bindBuffer(gl.ARRAY_BUFFER,VX.meshB);gl.bufferData(gl.ARRAY_BUFFER,LPB.a.subarray(0,LPB.n),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,LPB.n/6);gl.bindVertexArray(null)}
+/* ================= HD era: smooth (per-vertex) shading with highlights; Runner, Snake, Space War and Racer get a real 3D
+   chase camera. Game logic is still the same 2D logic: the board is placed in 3D space and a perspective camera follows the player. */
+const isHD=()=>!!era().hd;
+const v3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm:a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)}};
+const m4={persp(f,a,n,fa){const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]},
+ mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r_=0;r_<4;r_++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r_]*b[c*4+k];o[c*4+r_]=s}return o},
+ look(e,t,u=[0,1,0]){const z=v3.norm(v3.sub(e,t)),x=v3.norm(v3.cross(u,z)),y=v3.cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-v3.dot(x,e),-v3.dot(y,e),-v3.dot(z,e),1]},
+ ap(m,p){return[0,1,2].map(i=>m[i]*p[0]+m[4+i]*p[1]+m[8+i]*p[2]+m[12+i])}};
+/* board (x, y, height) -> world; top-down games lie on the ground, the runner's board stands upright and we look along it */
+const HDB={flat:[1,0,0,0, 0,0,1,0, 0,1,0,0, -32,0,-56,1],side:[0,0,-1,0, 0,-1,0,0, 1.7,0,0,0, -2.6,100,0,1]};
+/* camera rigs: f = focus point in world space */
+const HDCAM={
+ yaris:f=>[[f[0]*.5,24,f[2]+34],[f[0]*.3,0,f[2]-34]],
+ uzay:f=>[[f[0]*.5,26,f[2]+34],[f[0]*.3,0,f[2]-38]],
+ yilan:f=>[[f[0]*.85,46,f[2]+28],[f[0]*.85,0,f[2]-8]],
+ kosucu:f=>[[f[0]+46,f[1]+24,f[2]+4],[f[0],f[1],f[2]-15]]};
+const HDS={e:null,t:null,id:null};
+function hdMatrix(id,g){const B=GAMES[id].d3==='side'?HDB.side:HDB.flat,fc=g.focus?g.focus():{x:32,y:90},F=m4.ap(B,[fc.x,fc.y,0]),[e,t]=HDCAM[id](F);
+ if(HDS.id!==id||!HDS.e){HDS.e=e;HDS.t=t;HDS.id=id}else{for(let i=0;i<3;i++){HDS.e[i]+=(e[i]-HDS.e[i])*.14;HDS.t[i]+=(t[i]-HDS.t[i])*.14}}
+ return m4.mul(m4.mul(m4.persp(1.08,HW/HH,.5,400),m4.look(HDS.e,HDS.t)),B)}
+/* smooth top surfaces: light per vertex from the height-field normal, plus a soft highlight */
+const HDH=v3.norm([LPL[0],LPL[1]+.55,LPL[2]+.83]);
+function lpTriS(out,a,b,c,col,na,nb,nc){for(const[p,n]of[[a,na],[b,nb],[c,nc]]){const d=.5+.6*Math.max(0,n[0]*LPL[0]+n[1]*LPL[1]+n[2]*LPL[2]),sp=Math.pow(Math.max(0,v3.dot(n,HDH)),22)*.28;
+ out.push(p[0],p[1],p[2],Math.min(1,col[0]*d+sp),Math.min(1,col[1]*d+sp),Math.min(1,col[2]*d+sp))}}
 /* Hopper look */
 BG32.hopper=(sc,E)=>{hx.fillStyle=mix2('#3a9a3a',E[7],.3);hx.fillRect(0,0,HW,HH);
  for(const L of sc.lanes){const y=Math.round(L.y*Z),h=8*Z;
@@ -636,11 +664,11 @@ stage.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();try{st
  if(m==='stick'&&left){if([...ptrs.values()].some(q=>q.kind==='stick'))p.kind='none';else{p.kind='stick';stk.style.left=e.clientX+'px';stk.style.top=e.clientY+'px';stk.firstChild.style.transform='';stk.classList.add('on')}}
  else if(m==='stick'||m==='press'){p.kind='fire';down('5')}
   else if(m==='point'){p.kind='none';onTap(e.clientX,e.clientY)}
- else if(m==='drag'){p.kind='drag';if(scene.drag)scene.drag(lcdXY(e.clientX,e.clientY).x)}
+ else if(m==='drag'){p.kind='drag';if(scene.drag){const q=lcdXY(e.clientX,e.clientY);scene.drag(q.x,q.y)}}
  ptrs.set(e.pointerId,p)});
 stage.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x0,dy=e.clientY-p.y0,d=Math.hypot(dx,dy);
  if(p.kind==='stick'){const th=14;setHeld('left',dx<-th);setHeld('right',dx>th);setHeld('up',dy<-th*1.6);setHeld('down',dy>th*1.6);const k=Math.min(1,40/(d||1));stk.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
- else if(p.kind==='drag'){if(d>8)p.moved=true;if(scene.drag)scene.drag(lcdXY(e.clientX,e.clientY).x)}
+ else if(p.kind==='drag'){if(d>8)p.moved=true;if(scene.drag){const q=lcdXY(e.clientX,e.clientY);scene.drag(q.x,q.y)}}
  else if(p.kind==='tap'&&d>26){p.moved=true;onSwipe(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));p.x0=e.clientX;p.y0=e.clientY}});
 function endPtr(e){const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
  if(p.kind==='stick'){for(const k of['left','right','up','down'])setHeld(k,false);stk.classList.remove('on')}
@@ -712,7 +740,7 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
  update(){if(paused){if(P.ok())paused=false;else if(P.back()){exitRun()}else return;syncChrome();return}
   if(P.back()){paused=true;for(const k of['left','right','up','down','5'])up(k);beep(500,.06);syncChrome();return}g.update();if(g.over!=null)go(Result(id,Math.max(0,Math.round(g.over)),g.st?g.st():{}))},
  tap(x,y){if(paused){tapKey(y<60?'ok':'c');return true}return g.tap?g.tap(x,y):false},
- drag(x){if(!paused&&g.drag)g.drag(x)},
+ drag(x,y){if(!paused&&g.drag){const[a,b]=dragMap(x,y,g,id);g.drag(a,b)}},
   draw(){if(isVox())voxFrame(g,id);else{if(is32()&&is25())begin25();if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}end25()}if(paused){box(4,36,56,40);ctext('PAUSED',40);rect(8,50,48,9);ctext('RESUME',52,0);ctext('QUIT',64)}}}}
 
 function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
@@ -759,7 +787,7 @@ const ROAD=[
  {xp:3000,k:'e',v:'renkli'},{xp:3800,k:'a',v:200},{xp:4800,k:'a',v:250},{xp:6000,k:'a',v:300},{xp:7400,k:'a',v:350},
  {xp:9000,k:'e',v:'b16'},{xp:10500,k:'g',v:'kosucu'},{xp:12500,k:'a',v:400},{xp:15000,k:'a',v:500},
  {xp:20000,k:'e',v:'b32'},{xp:24000,k:'a',v:500},{xp:30000,k:'e',v:'d25'},{xp:32500,k:'g',v:'hopper'},{xp:37000,k:'a',v:600},
- {xp:45000,k:'e',v:'vox'},{xp:48000,k:'g',v:'bomba'},{xp:55000,k:'a',v:800},{xp:65000,k:'e',v:'lp'},{xp:68000,k:'g',v:'slalom'},{xp:76000,k:'a',v:1000},{xp:90000,k:'e',v:'hd'}];
+ {xp:45000,k:'e',v:'vox'},{xp:48000,k:'g',v:'bomba'},{xp:55000,k:'a',v:800},{xp:65000,k:'e',v:'lp'},{xp:68000,k:'g',v:'slalom'},{xp:76000,k:'a',v:1000},{xp:90000,k:'e',v:'hd'},{xp:94000,k:'g',v:'puck'},{xp:105000,k:'a',v:2000}];
 const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} gold`:ERAS.find(e=>e.id===s.v).n;
 const roadKind=s=>s.k==='g'?'NEW GAME':s.k==='a'?'GOLD':'NEW ERA';
 const pendingRoad=()=>ROAD.slice(S.rd||0).filter(s=>S.xp>=s.xp);
@@ -852,6 +880,8 @@ const BADGES=[
   {k:'kosucu',n:'Long Run',d:'Runner: run 500 m.',g:120,c:x=>x.id==='kosucu'&&x.st.m>=500},
  {k:'cag16',n:'Console Kid',d:'Unlock the 16-bit era.',g:400,c:()=>S.xp>=ERAS[2].xp},
   {k:'cag25',n:'Tilted',d:'Unlock the 2.5D era.',g:600,c:()=>S.xp>=ERAS[4].xp},
+ {k:'caghd',n:'Future Proof',d:'Unlock the Modern HD era.',g:1500,c:()=>S.xp>=ERAS[7].xp},
+ {k:'puck',n:'Hat Trick',d:'Puck Duel: score 10 goals.',g:300,c:x=>x.id==='puck'&&x.st.goals>=10},
  {k:'caglp',n:'Smooth Operator',d:'Unlock the Low-poly era.',g:1000,c:()=>S.xp>=ERAS[6].xp},
  {k:'slalom',n:'Gatekeeper',d:'Slalom: pass 30 gates.',g:250,c:x=>x.id==='slalom'&&x.st.gates>=30},
  {k:'cagvox',n:'Blockhead',d:'Unlock the Voxel era.',g:800,c:()=>S.xp>=ERAS[5].xp},
@@ -879,6 +909,7 @@ const TREE=['.#.','###','###','.#.'];
 const TOPEN=f=>['#.###.#','.#####.','##.#.##','.#####.',f?'#.#.#.#':'.#.#.#.'],KOSEN=f=>['.####.','#.##.#','######',f?'#....#':'.#..#.'];
 
 function yilan(){const o={over:null},C=20,RW=34,X0=2,Y0=8;let sn=[{x:10,y:22},{x:10,y:23},{x:10,y:24}],dir={x:0,y:-1},q=[],food,bug=null,t=0,step=5,score=0,eaten=0,dead=0,lives=1,life=null,ghost=0;
+ o.focus=()=>({x:X0+sn[0].x*3+1.5,y:Y0+sn[0].y*3+1.5});
  const busy=(x,y)=>sn.some(s=>s.x===x&&s.y===y);
  const free=(w=1)=>{let p;do p={x:r(C-w+1),y:r(RW)};while(busy(p.x,p.y)||busy(p.x+w-1,p.y)||(food&&p.x<=food.x&&food.x<p.x+w&&p.y===food.y));return p};food=free();
  o.update=()=>{if(dead){if(++dead>45)o.over=score;return}
@@ -917,6 +948,7 @@ function yaris(){const o={over:null},L=[15,28,42],PY=98;let lane=1,x=28,cars=[],
   ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))spr2(skinS(CARS,S.car),Math.round(x),PY);
   hud(Math.floor(dist/10)+'M',hearts(lives))};
  o.tap=lx=>{tapKey(lx<32?'left':'right');return true};
+ o.focus=()=>({x:x+3.5,y:PY+4});
  o.scene=()=>{const ob=[];for(const tr of trees)ob.push({x:tr.x,y:tr.y,s:TREE,r:7,c:'#2f8f3a',sh:1});
   for(const c of cars)ob.push({x:c.x,y:c.y,s:CARR16,r:3,c:c.v?null:'#e8892a',sh:1});for(const h of hts)ob.push({x:h.x,y:h.y,s:HRT,r:3,sh:1});
   if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))ob.push({x,y:PY,s:skinS(CARS,S.car),r:2,sh:1});
@@ -1039,6 +1071,7 @@ function uzay(){const o={over:null};let sx=28,tx=null,bul=[],en=[],eb=[],boom=[]
   ink('mermi');for(const b of bul)rect(b.x,b.y,1,3);for(const b of eb){px(b.x,b.y);if(FR&1)px(b.x+1,b.y+1);else px(b.x-1,b.y+1)}
   for(const b of boom){const k=10-b.t;frame(b.x-k/2,b.y-k/2,k+1,k+1)}
   hud(score,hearts(lives))};
+ o.focus=()=>({x:sx+3.5,y:sy+3});
  o.scene=()=>{const ob=[];for(const e of en)ob.push({x:e.x,y:e.y,s:e.k===2?E2:E1,r:3});for(const h of hts)ob.push({x:h.x,y:h.y,s:HRT,r:3});
   for(const b of bul)ob.push({k:'bul',x:b.x,y:b.y});for(const b of eb)ob.push({k:'eb',x:b.x,y:b.y});for(const b of boom)ob.push({k:'boom',x:b.x,y:b.y,t:b.t});
   if(!(inv&&(inv>>1)&1)&&!dead)ob.push({k:'ship',x:sx,y:sy,s:skinS(SHIPS,S.ship)});
@@ -1171,6 +1204,7 @@ function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,
   ink('dusman');for(const e of en){const x=Math.round(e.x-C);if(e.d)rect(x,e.y+3,6,2);else spr(KOSEN((FR>>2)&1),x,e.y+1)}
   ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))spr2(!gr?J:((run/6|0)&1)?R1:R2,PX,Math.round(y));
   hud(score,hearts(lives));ink();text(`${Math.floor(cam/5)}M`,0,9)};
+ o.focus=()=>({x:PX+2,y:Math.min(y,GY)+3});
  o.scene=()=>{const ob=[];for(const s of solids)ob.push({k:s.g?'ground':'ledge',x:s.x-cam,y:s.y,w:s.w,wx:s.x});
   for(const c of cs)ob.push({k:'coin',x:c.x-cam,y:c.y});for(const c of hts)ob.push({x:c.x-cam,y:c.y+Math.sin(t/10),s:HRT,r:3,sh:1});
   for(const e of en){const s=KOSEN((t>>2)&1);ob.push(e.d?{k:'squash',x:e.x-cam,y:e.y,sp:s,r:3}:{x:e.x-cam,y:e.y+1,s,r:3,sh:1})}
@@ -1313,15 +1347,60 @@ function slalom(){const o={over:null},PY=26;let x=29,tx=null,sp=.8,dist=0,t=0,bo
 BG32.snow=(sc,E)=>{const a=mix2('#f2f6ff',E[7],.12),g=hx.createLinearGradient(0,0,0,HH);g.addColorStop(0,mix2(a,'#9ab4e0',.25));g.addColorStop(1,a);hx.fillStyle=g;hx.fillRect(0,0,HW,HH);
  const off=(sc.dist||0)*Z;hx.fillStyle='rgba(120,150,200,.18)';for(let i=0;i<70;i++){const x=(i*53)%HW,y=((i*97-off)%HH+HH)%HH;hx.fillRect(x,y,6+(i%3)*4,2)}
  hx.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<40;i++){const x=(i*71+13)%HW,y=((i*131-off)%HH+HH)%HH;hx.fillRect(x,y,2,2)}};
+
+/* Puck Duel (HD era): air hockey against the machine. Drag your paddle, score in the top goal, guard the bottom one. */
+const PAD=['..###..','.#####.','##.#.##','###w###','##.#.##','.#####.','..###..'],PUK=['.###.','#####','#####','#####','.###.'];
+function puck(){const o={over:null},T=9,Bm=111,GW=28,GX=(64-GW)/2,PR=3.5,KR=2.5;
+ let qx=32,qy=96,tx=null,ty=null,ax=32,ay=22,bx=32,by=60,vx=0,vy=0,score=0,lives=1,goals=0,lv=1,t=0,dead=0,pause=60,msg='',hits=0,hart=null,pqx=32,pqy=96;
+ const reset=toMe=>{bx=32;by=toMe?70:50;vx=(Math.random()-.5)*.6;vy=toMe?.4:-.4;pause=50};
+ o.st=()=>({goals});o.dbg=()=>({hits,goals,lives,bx,by});
+ o.drag=(lx,ly)=>{tx=lx;if(ly!=null)ty=ly};
+ const hit=(cx,cy,mvx,mvy)=>{const dx=bx-cx,dy=by-cy,d=Math.hypot(dx,dy),m=PR+KR;if(d>=m||d===0)return false;const nx=dx/d,ny=dy/d;bx=cx+nx*m;by=cy+ny*m;
+  const rel=(vx-mvx)*nx+(vy-mvy)*ny;if(rel<0){vx-=1.9*rel*nx;vy-=1.9*rel*ny}vx+=mvx*.5;vy+=mvy*.5;return true};
+ o.update=()=>{t++;if(dead){if(++dead>45)o.over=score;return}
+  /* player paddle: lower half */
+  pqx=qx;pqy=qy;if(In.l())qx-=1.6;if(In.r())qx+=1.6;if(In.u())qy-=1.6;if(In.d())qy+=1.6;
+  if(tx!=null){qx+=Math.max(-3,Math.min(3,tx-qx));if(ty!=null)qy+=Math.max(-3,Math.min(3,ty-qy))}
+  qx=Math.max(PR,Math.min(64-PR,qx));qy=Math.max(62,Math.min(Bm-PR,qy));
+  /* machine paddle: upper half, follows the puck, attacks when it is slow on its side */
+  const sp=.65+lv*.12,oax=ax,oay=ay,atk=by<60&&Math.abs(vy)<1.2;let gx=atk?bx:32+(bx-32)*.55,gy=atk?by-2:Math.min(24,T+9);if(by>=60)gx=32+(bx-32)*.4;
+  ax+=Math.max(-sp,Math.min(sp,gx-ax));ay+=Math.max(-sp,Math.min(sp,gy-ay));ax=Math.max(PR,Math.min(64-PR,ax));ay=Math.max(T+PR,Math.min(56,ay));
+  if(pause){pause--;if(!pause)msg='';return}
+  bx+=vx;by+=vy;vx*=.995;vy*=.995;const v=Math.hypot(vx,vy),mx=3.2+lv*.15;if(v>mx){vx*=mx/v;vy*=mx/v}
+  if(bx<KR){bx=KR;vx=Math.abs(vx);beep(300,.02)}if(bx>64-KR){bx=64-KR;vx=-Math.abs(vx);beep(300,.02)}
+  const inGoal=bx>GX+1&&bx<GX+GW-1;
+  if(by<T+KR&&!inGoal){by=T+KR;vy=Math.abs(vy);beep(300,.02)}if(by>Bm-KR&&!inGoal){by=Bm-KR;vy=-Math.abs(vy);beep(300,.02)}
+  if(by<T-2){goals++;score+=100*lv;lv=1+Math.floor(goals/3);msg='GOAL!';beep(1200,.3,'triangle');if(Math.random()<.35&&lives<MAXL&&!hart)hart={x:10+r(44),y:70+r(25)};reset(false);return}
+  if(by>Bm+2){msg='MISS';beep(140,.4,'sawtooth');if(lives>1){lives--;reset(true)}else dead=1;return}
+  if(hit(qx,qy,qx-pqx,qy-pqy)){hits++;score+=2;beep(520,.04,'square')}
+  if(hit(ax,ay,ax-oax,ay-oay))beep(420,.04,'square');
+  if(hart&&Math.hypot(bx-hart.x-2,by-hart.y-2)<5){lives=Math.min(MAXL,lives+1);hart=null;beep(1300,.15,'triangle')}};
+ const hudF=()=>{ink();hud(String(score),hearts(lives));if(msg)ctext(msg,56);else if(t<120)ctext(TOUCH?'DRAG YOUR PADDLE':'ARROWS: MOVE',56)};
+ o.draw=()=>{ink('arka');rect(0,T,1,Bm-T);rect(63,T,1,Bm-T);rect(0,T,GX,1);rect(GX+GW,T,64-GX-GW,1);rect(0,Bm,GX,1);rect(GX+GW,Bm,64-GX-GW,1);for(let x=2;x<64;x+=4)px(x,60);
+  if(hart){ink('dusman');spr(HRT,hart.x,hart.y)}ink('fg');spr(PUK,Math.round(bx-KR),Math.round(by-KR));ink('dusman');spr(PAD,Math.round(ax-PR),Math.round(ay-PR));ink('oyuncu');spr(PAD,Math.round(qx-PR),Math.round(qy-PR));hudF()};
+ o.scene=()=>{const ob=[];if(hart)ob.push({x:hart.x,y:hart.y,s:HRT,r:3,sh:1});ob.push({x:bx-KR,y:by-KR,s:PUK,r:1,c:'#22222e',sh:1},{x:ax-PR,y:ay-PR,s:PAD,r:3,sh:1},{x:qx-PR,y:qy-PR,s:PAD,r:2,sh:1});
+  return{bg:'rink',t,objs:ob,hud:hudF}};
+ o.focus=()=>({x:32,y:66});
+ return o}
+BG32.rink=(sc,E)=>{const ice=mix2('#eef6ff',E[7],.08);hx.fillStyle=ice;hx.fillRect(0,0,HW,HH);hx.fillStyle=mix2(ice,'#9ab4e0',.25);for(let i=0;i<30;i++)hx.fillRect((i*67)%HW,(i*113)%HH,30,1);
+ const red='#e0405a',blue='#3a6ad0';hx.fillStyle=red;hx.fillRect(0,60*Z-2,HW,4);hx.strokeStyle=blue;hx.lineWidth=3;hx.beginPath();hx.arc(32*Z,60*Z,40,0,7);hx.stroke();
+ hx.fillStyle=blue;hx.fillRect(0,36*Z,HW,3);hx.fillRect(0,84*Z,HW,3);
+ const rail=mix2('#5a6478',E[5],.3);hx.fillStyle=rail;hx.fillRect(0,9*Z-6,HW,6);hx.fillRect(0,111*Z,HW,8);hx.fillRect(0,9*Z,5,102*Z);hx.fillRect(HW-5,9*Z,5,102*Z);
+ hx.fillStyle="#1a1424";hx.fillRect(18*Z,9*Z-6,28*Z,6);hx.fillRect(18*Z,111*Z,28*Z,8)};
+/* a touch on screen -> board coordinates, through the tilted or 3D camera */
+function dragMap(lx,ly,g,id){if(!isVox())return[lx,ly];
+ if(VX.d3){const M=VX.d3,fc=g.focus?g.focus():{x:32,y:90};let best=lx,bd=1e9;for(let x=-8;x<=72;x+=.5){const cx=M[0]*x+M[4]*fc.y+M[12],cw=M[3]*x+M[7]*fc.y+M[15],d=Math.abs((cx/cw+1)*32-lx);if(d<bd){bd=d;best=x}}return[best,ly]}
+ const[f,D,cy,s,c]=vxCam(GAMES[id].sv),Y=(ly-cy)*D/(f*c+(ly-cy)*s),w=D-Y*s;return[32+(lx-32)*w/f,Y+56]}
 const GAMES={
- yilan:{n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
- yaris:{n:'Racer',p:0,m:'swipe',d:'Tap left or right to change lanes. Avoid the cars!',dk:'Left/right arrows change lanes. Avoid the cars!',make:yaris},
+ yilan:{d3:'flat',n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
+ yaris:{d3:'flat',n:'Racer',p:0,m:'swipe',d:'Tap left or right to change lanes. Avoid the cars!',dk:'Left/right arrows change lanes. Avoid the cars!',make:yaris},
  top:{n:'Bounce',sv:1,p:0,m:'drag',d:'The ball bounces by itself. Drag to steer. Do not fall, climb high!',dk:'The ball bounces by itself. Left/right to steer. Do not fall, climb high!',h:['Drag to steer the ball','Left/right: steer · Esc: pause'],make:top},
  duvar:{n:'Brick Break',p:90,m:'drag',d:'Drag the paddle, tap to launch. + capsule: more balls. = capsule: safety net. Steel never breaks!',dk:'Left/right: paddle. Space: launch. + capsule: more balls. = capsule: safety net.',b32:'night',make:duvar},
- uzay:{n:'Space War',p:120,m:'drag',d:'The ship fires by itself. Drag to steer. Do not get hit!',dk:'The ship fires by itself. Left/right to dodge. Do not get hit!',h:['Drag to steer the ship','Left/right · Esc: pause'],make:uzay},
+ uzay:{d3:'flat',n:'Space War',p:120,m:'drag',d:'The ship fires by itself. Drag to steer. Do not get hit!',dk:'The ship fires by itself. Left/right to dodge. Do not get hit!',h:['Drag to steer the ship','Left/right · Esc: pause'],make:uzay},
   kanat:{n:'Flap',sv:1,p:100,m:'press',d:'Tap to flap. Avoid the pipes, grab the gold!',dk:'Space to flap. Avoid the pipes, grab the gold!',h:['Tap: flap','Space: flap · Esc: pause'],b32:'sky',make:kanat},
  kule:{n:'Tower',sv:1,p:80,m:'press',d:'Tap to drop the sliding block. The overhang is cut off. Land it perfectly and it grows!',dk:'Space drops the block. The overhang is cut off. Land it perfectly and it grows!',h:['Tap: drop the block','Space: drop · Esc: pause'],b32:'city',make:kule},
-  kosucu:{n:'Runner',sv:1,p:200,m:'press',era:'b16',d:'The runner runs by itself. Tap to jump, hold to jump higher. Stomp enemies, avoid the pits!',dk:'Space: jump, hold to jump higher. Stomp the enemies!',h:['Tap: jump · Hold: high jump','Space: jump · Esc: pause'],make:kosucu},
+  kosucu:{n:'Runner',sv:1,d3:'side',p:200,m:'press',era:'b16',d:'The runner runs by itself. Tap to jump, hold to jump higher. Stomp enemies, avoid the pits!',dk:'Space: jump, hold to jump higher. Stomp the enemies!',h:['Tap: jump · Hold: high jump','Space: jump · Esc: pause'],make:kosucu},
+ puck:{n:'Puck Duel',p:0,m:'drag',era:'hd',d:'Drag your paddle. Score in the top goal, guard the bottom one!',dk:'Arrows move your paddle. Score in the top goal, guard the bottom one!',h:['Drag: paddle','Arrows: paddle · Esc: pause'],b32:'rink',make:puck},
  slalom:{n:'Slalom',p:0,m:'drag',era:'lp',d:'Drag to steer. Ski between the flags for bonus points, dodge the pines!',dk:'Arrows steer. Ski between the flags for bonus points, dodge the pines!',h:['Drag: steer','Arrows: steer · Esc: pause'],b32:'snow',make:slalom},
  bomba:{n:'Crate Blast',p:0,m:'swipe',era:'vox',d:'Swipe to walk, tap to drop a bomb. Blast every bug to clear the level!',dk:'Arrows walk, Space drops a bomb. Blast every bug to clear the level!',h:['Swipe: walk · Tap: bomb','Arrows: walk · Space: bomb'],b32:'blast',make:bomba},
  hopper:{n:'Hopper',p:0,m:'swipe',era:'d25',d:'Swipe up to hop, left or right to dodge. Ride the logs, avoid the cars!',dk:'Arrow keys hop. Ride the logs, avoid the cars!',h:['Swipe: hop · Tap: hop forward','Arrows: hop · Esc: pause'],b32:'lawn',make:hopper},

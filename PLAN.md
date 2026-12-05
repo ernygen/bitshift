@@ -36,7 +36,7 @@ Her alt adım bitince işaretlenir.
   - Pick a game serbest oyun olarak kalır.
 - [x] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
 - [x] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
-- [ ] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
+- [x] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
 - [ ] **A7. Son yayın:** DEV=false, XP eşikleri (~5 saat), düşük donanım yedeği, gerçek cihaz testi
 
 ## Notlar (A1)
@@ -95,3 +95,11 @@ Her alt adım bitince işaretlenir.
 - Yeni oyun Slalom (era lp, m:'drag'): Bit kayakla iner, bayrak kapılarından geç (kombo bonusu), çamlardan kaç; kalp güçlendiricisi. Kapı kaçırmak hızı düşürür. Rozetler: Smooth Operator (çağ), Gatekeeper (30 kapı).
 - Yol: 65000 lp, 68000 Slalom, 76000 1000 altın. Göç S.rv=4.
 - Performans: çizim ~3 ms/kare (headless). Ağır sahnelerde GPU yükü daha fazla; A7'de düşük cihaz ayarı düşünülecek.
+
+### A6 notları
+- HD çağı (era hd, tilt 42°, ctop 32): low-poly mesh'ler yumuşak gölgelemeyle (köşe normali yükseklik alanından, Gouraud + parlama). Ekranlar: Studio, Sunny, Night.
+- Gerçek 3D kamera (GAMES.d3): mantık yine 2D; tahta 3D uzaya yerleşir (HDB.flat / HDB.side), perspektif kamera oyuncuyu yumuşakça takip eder (HDCAM, hdMatrix). Racer/Space War: arkadan takip; Snake: başın üstünden eğik; Runner: yan-arka 3/4 bakış. Mesafe sisi doğan nesneleri gizler. Shader'da Q.w=2 → MV matrisi.
+- Dokunma → tahta koordinatı: dragMap (eğik kamerada ters projeksiyon, 3D'de odak satırında arama). Sürükleme artık y de gönderir.
+- Yeni oyun Puck Duel (era hd, m:'drag'): makineye karşı hava hokeyi; gol 100×seviye, her 3 golde rakip hızlanır, kaçan gol can götürür, gollerden sonra masada kalp çıkabilir. Rozetler: Future Proof (çağ), Hat Trick (10 gol).
+- Yol: 90000 hd, 94000 Puck Duel, 105000 2000 altın.
+- Test: t45 (Puck bot + dokunma eşlemesi), t36'ya hd eklendi.
