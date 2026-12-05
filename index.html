@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -34,11 +34,11 @@ canvas{display:block;flex:none}
 </head>
 <body>
 <div id="stage">
-  <canvas id="lcd" aria-label="Oyun ekranı"></canvas>
+  <canvas id="lcd" aria-label="Game screen"></canvas>
   <div id="hint"></div>
 </div>
-<button id="back" aria-label="Geri">‹</button>
-<input id="nm" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Adın">
+<button id="back" aria-label="Back">‹</button>
+<input id="nm" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your name">
 <div id="stk"><i></i></div>
 <script>
 {
@@ -62,7 +62,7 @@ const spr=(a,x,y,c=1)=>{for(let j=0;j<a.length;j++)for(let i=0;i<a[j].length;i++
 const FD={A:'25755',B:'65656',C:'34443',D:'65556',E:'74647',F:'74644',G:'34553',H:'55755',I:'72227',J:'11152',K:'55655',L:'44447',M:'57755',N:'65555',O:'25552',P:'65644',Q:'25573',R:'65655',S:'34216',T:'72222',U:'55557',V:'55552',W:'55775',X:'55255',Y:'55222',Z:'71247',
  'Ç':'34432','Ğ':'70353','İ':'20727','Ö':'50757','Ş':'34162','Ü':'50557',0:'75557',1:'26227',2:'71747',3:'71317',4:'55711',5:'74717',6:'74757',7:'71122',8:'75757',9:'75717',
  ' ':'00000','.':'00002',',':'00024',':':'02020','!':'22202','?':'61202','-':'00700','+':'02720','/':'11244','>':'42124','<':'12421','(':'12221',')':'42224','%':'51245','*':'52725','#':'57575','=':'07070',"'":'22000','_':'00007','▲':'02700','▼':'07200','►':'46764','◄':'13731','♥':'57720','¤':'02520'};
-const text=(s,x,y,c=1,k=1)=>{for(const ch of String(s).toLocaleUpperCase('tr')){const g=FD[ch]||FD['?'];for(let j=0;j<5;j++)for(let b=0;b<3;b++)if(+g[j]>>(2-b)&1)rect(x+b*k,y+j*k,k,k,c);x+=4*k}return x};
+const text=(s,x,y,c=1,k=1)=>{for(const ch of String(s).toUpperCase()){const g=FD[ch]||FD['?'];for(let j=0;j<5;j++)for(let b=0;b<3;b++)if(+g[j]>>(2-b)&1)rect(x+b*k,y+j*k,k,k,c);x+=4*k}if(DEV&&x-k>W)console.warn('OVF',s);return x};
 const tw=(s,k=1)=>[...String(s)].length*4*k-k;
 const ctext=(s,y,c=1,k=1)=>text(s,(W-tw(s,k))>>1,y,c,k);
 const titleBar=t=>{ink();rect(0,0,W,7);ctext(t,1,0)};
@@ -90,27 +90,27 @@ const beep=(f=800,d=.06,type='square',v=.045,T0)=>{if(S.mute)return;try{ac=ac||n
 
 /* ================= skins ================= */
 const LCDS={
- yesil:{n:'Yeşil',p:0,bg:'#c7f0d8',fg:'#43523d'},
- mavi:{n:'Mavi ışık',p:0,bg:'#a6d8ff',fg:'#0c2a44'},
+ yesil:{n:'Green',p:0,bg:'#c7f0d8',fg:'#43523d'},
+ mavi:{n:'Blue light',p:0,bg:'#a6d8ff',fg:'#0c2a44'},
  amber:{n:'Amber',p:0,bg:'#ffc240',fg:'#3a1f00'},
- gece:{n:'Gece',p:0,bg:'#0f1f12',fg:'#8dff9a'}
+ gece:{n:'Night',p:0,bg:'#0f1f12',fg:'#8dff9a'}
 };
 const BALLS={
- klasik:{n:'Klasik top',p:0,s:['.###.','#####','#####','#####','.###.'],roll:1},
- halka:{n:'Halka',p:50,s:['.###.','#...#','#...#','#...#','.###.'],roll:2},
- gulen:{n:'Gülen yüz',p:80,s:['.###.','#.#.#','#####','#...#','.###.']},
- futbol:{n:'Futbol',p:120,s:['.###.','#.#.#','##.##','#.#.#','.###.']}
+ klasik:{n:'Classic',p:0,s:['.###.','#####','#####','#####','.###.'],roll:1},
+ halka:{n:'Ring',p:50,s:['.###.','#...#','#...#','#...#','.###.'],roll:2},
+ gulen:{n:'Smiley',p:80,s:['.###.','#.#.#','#####','#...#','.###.']},
+ futbol:{n:'Soccer',p:120,s:['.###.','#.#.#','##.##','#.#.#','.###.']}
 };
 const CAR=['..###..','#.###.#','#######','#.#.#.#','..###..','..#.#..','#.###.#','#######','#.###.#'],CARR=[...CAR].reverse();
 const CARS={
- klasik:{n:'Klasik',p:0,s:CAR},
- spor:{n:'Spor',p:70,s:['...#...','..###..','#.###.#','#######','..#.#..','..###..','#######','#.###.#','..###..']},
- kamyon:{n:'Kamyon',p:110,s:['#######','#.....#','#######','#.###.#','#######','#######','#######','#.###.#','#######']}
+ klasik:{n:'Classic',p:0,s:CAR},
+ spor:{n:'Sport',p:70,s:['...#...','..###..','#.###.#','#######','..#.#..','..###..','#######','#.###.#','..###..']},
+ kamyon:{n:'Truck',p:110,s:['#######','#.....#','#######','#.###.#','#######','#######','#######','#.###.#','#######']}
 };
-const SNAKES={klasik:{n:'Klasik',p:0},zincir:{n:'Zincir',p:60},nokta:{n:'Benekli',p:80},boncuk:{n:'Boncuk',p:50}};
-const SHIPS={klasik:{n:'Klasik',p:0,s:['...#...','..###..','.#####.','#######','##.#.##']},ok:{n:'Ok ucu',p:60,s:['...#...','..#.#..','.#.#.#.','#######','#.#.#.#']},ufo:{n:'Daire',p:90,s:['..###..','.#####.','#.#.#.#','#######','.#...#.']}};
-const BIRDS={klasik:{n:'Serçe',p:0,f:[['.##..','####.','.####','..#..'],['.##..','.####','####.','.#...']]},ari:{n:'Arı',p:60,f:[['.#.#.','#####','#.#.#','.###.'],['#...#','#####','#.#.#','.###.']]},ejder:{n:'Ejder',p:90,f:[['#..##','.####','####.','#.#..'],['...##','#####','####.','..#..']]}};
-const HEROES={klasik:{n:'Asker',p:0,s:['.###.','#...#','#.#.#','#...#','.###.']},robot:{n:'Robot',p:70,s:['#####','#.#.#','#####','.#.#.','##.##']},ninja:{n:'Ninja',p:100,s:['.###.','#####','#.#.#','.###.','#...#']}};
+const SNAKES={klasik:{n:'Classic',p:0},zincir:{n:'Chain',p:60},nokta:{n:'Dotted',p:80},boncuk:{n:'Beads',p:50}};
+const SHIPS={klasik:{n:'Classic',p:0,s:['...#...','..###..','.#####.','#######','##.#.##']},ok:{n:'Arrow',p:60,s:['...#...','..#.#..','.#.#.#.','#######','#.#.#.#']},ufo:{n:'Saucer',p:90,s:['..###..','.#####.','#.#.#.#','#######','.#...#.']}};
+const BIRDS={klasik:{n:'Sparrow',p:0,f:[['.##..','####.','.####','..#..'],['.##..','.####','####.','.#...']]},ari:{n:'Bee',p:60,f:[['.#.#.','#####','#.#.#','.###.'],['#...#','#####','#.#.#','.###.']]},ejder:{n:'Dragon',p:90,f:[['#..##','.####','####.','#.#..'],['...##','#####','####.','..#..']]}};
+const HEROES={klasik:{n:'Soldier',p:0,s:['.###.','#...#','#.#.#','#...#','.###.']},robot:{n:'Robot',p:70,s:['#####','#.#.#','#####','.#.#.','##.##']},ninja:{n:'Ninja',p:100,s:['.###.','#####','#.#.#','.###.','#...#']}};
 /* 16-bit look for every skin (same size, colored details) + skins that come with the 16-bit era.
    letters are roles: w=fg/white y=item yellow r=enemy red o=bullet orange d=wall brown g=back gray, # = the sprite's own ink */
 const S16={
@@ -122,11 +122,11 @@ const S16={
 for(const[k,v]of Object.entries(S16.BALLS))BALLS[k].s16=v;for(const[k,v]of Object.entries(S16.CARS))CARS[k].s16=v;
 for(const[k,v]of Object.entries(S16.SHIPS))SHIPS[k].s16=v;for(const[k,v]of Object.entries(S16.BIRDS))BIRDS[k].f16=v;for(const[k,v]of Object.entries(S16.HEROES))HEROES[k].s16=v;
 const mono=a=>a.map(r=>r.replace(/[a-z]/g,'#'));
-Object.assign(BALLS,{yildiz:{n:'Yıldız',p:150,era:'b16',s16:['..y..','.yyy.','yywyy','.y.y.','y...y']}});
+Object.assign(BALLS,{yildiz:{n:'Star',p:150,era:'b16',s16:['..y..','.yyy.','yywyy','.y.y.','y...y']}});
 Object.assign(CARS,{f1:{n:'F1',p:180,era:'b16',s16:['...r...','rrrrrrr','..###..','g.#w#.g','g.###.g','..###..','..###..','g#####g','rrr#rrr']}});
-Object.assign(SHIPS,{kartal:{n:'Kartal',p:180,era:'b16',s16:['...y...','..#w#..','##y#y##','#######','.o.o.o.']}});
-Object.assign(BIRDS,{baykus:{n:'Baykuş',p:150,era:'b16',f16:[['d#.#d','#wyw#','.###o','.y.y.'],['d#.#d','#wyw#','.###o','y...y']]}});
-Object.assign(HEROES,{sovalye:{n:'Şövalye',p:200,era:'b16',s16:['.www.','#y#y#','#ggg#','#r#r#','.d.d.']}});
+Object.assign(SHIPS,{kartal:{n:'Eagle',p:180,era:'b16',s16:['...y...','..#w#..','##y#y##','#######','.o.o.o.']}});
+Object.assign(BIRDS,{baykus:{n:'Owl',p:150,era:'b16',f16:[['d#.#d','#wyw#','.###o','.y.y.'],['d#.#d','#wyw#','.###o','y...y']]}});
+Object.assign(HEROES,{sovalye:{n:'Knight',p:200,era:'b16',s16:['.www.','#y#y#','#ggg#','#r#r#','.d.d.']}});
 const CARR16=[...S16.CARS.klasik].reverse();
 for(const set of[BALLS,CARS,SHIPS,HEROES])for(const v of Object.values(set))if(!v.s)v.s=mono(v.s16);
 for(const v of Object.values(BIRDS))if(!v.f)v.f=v.f16.map(mono);
@@ -135,25 +135,25 @@ const RL={w:1,b:2,r:3,y:4,d:5,o:6,g:7};
 const skinS=(set,k,fr)=>{const v=set[k]||set.klasik;return fr==null?(era().b16&&v.s16||v.s):(era().b16&&v.f16||v.f)[fr]};
 const spr2=(a,x,y)=>{const base=INK;for(let j=0;j<a.length;j++)for(let i=0;i<a[j].length;i++){const ch=a[j][i];if(ch==='.')continue;INK=ch==='#'?base:RL[ch]||base;px(x+i,y+j)}INK=base};
 const SKINSETS=[
- {g:'top',t:'Zıpzıp Top',SET:BALLS,own:'balls',cur:'ball'},
- {g:'yaris',t:'Yarış',SET:CARS,own:'cars',cur:'car'},
- {g:'yilan',t:'Yılan',SET:SNAKES,own:'snakes',cur:'snake'},
- {g:'uzay',t:'Uzay Savaşı',SET:SHIPS,own:'ships',cur:'ship'},
- {g:'kanat',t:'Kanat',SET:BIRDS,own:'birds',cur:'bird'},
- {g:'catisma',t:'Çatışma',SET:HEROES,own:'heroes',cur:'hero'}];
+ {g:'top',t:'Bounce',SET:BALLS,own:'balls',cur:'ball'},
+ {g:'yaris',t:'Racer',SET:CARS,own:'cars',cur:'car'},
+ {g:'yilan',t:'Snake',SET:SNAKES,own:'snakes',cur:'snake'},
+ {g:'uzay',t:'Space War',SET:SHIPS,own:'ships',cur:'ship'},
+ {g:'kanat',t:'Flap',SET:BIRDS,own:'birds',cur:'bird'},
+ {g:'catisma',t:'Shootout',SET:HEROES,own:'heroes',cur:'hero'}];
 /* ringtone packs: change the default bleep and own a short original jingle; polyphonic ones need the color era */
 const nf=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n);return 440*2**(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[m[1]]+(m[2]?1:0)+(m[3]-4)*12)/12)};
 const TONES={
- klasik:{n:'Bip',p:0,wave:'square',mul:1,mel:'E5 G5 C6 . G5 E5 C5'},
- yumusak:{n:'Yumuşak',p:60,wave:'triangle',mul:1,mel:'C5 E5 G5 E5 F5 D5 C5'},
- kristal:{n:'Kristal',p:90,wave:'sine',mul:2,mel:'G5 B5 D6 B5 G6 . D6'},
- bas:{n:'Derin bas',p:90,wave:'sawtooth',mul:.5,v:.7,mel:'C3 C3 G3 C3 . A#2 G2'},
- polifonik:{n:'Polifonik',p:150,wave:'triangle',mul:1,poly:1.5,era:'renkli',mel:'C5 E5 G5 C6 . A5 F5 G5 C5'},
-  cip:{n:'Çip müzik',p:160,wave:'square',mul:1,poly:2,v:.7,era:'b16',mel:'C5 G4 C5 E5 G5 E5 C6 . G5'},
+ klasik:{n:'Beep',p:0,wave:'square',mul:1,mel:'E5 G5 C6 . G5 E5 C5'},
+ yumusak:{n:'Soft',p:60,wave:'triangle',mul:1,mel:'C5 E5 G5 E5 F5 D5 C5'},
+ kristal:{n:'Crystal',p:90,wave:'sine',mul:2,mel:'G5 B5 D6 B5 G6 . D6'},
+ bas:{n:'Deep bass',p:90,wave:'sawtooth',mul:.5,v:.7,mel:'C3 C3 G3 C3 . A#2 G2'},
+ polifonik:{n:'Polyphonic',p:150,wave:'triangle',mul:1,poly:1.5,era:'renkli',mel:'C5 E5 G5 C6 . A5 F5 G5 C5'},
+  cip:{n:'Chiptune',p:160,wave:'square',mul:1,poly:2,v:.7,era:'b16',mel:'C5 G4 C5 E5 G5 E5 C6 . G5'},
  fm:{n:'FM synth',p:200,wave:'sine',mul:1,poly:2.005,v:1.3,era:'b16',mel:'A4 C5 E5 A5 . G5 E5 D5 E5'},
-  orkestra:{n:'Orkestra',p:220,wave:'triangle',mul:1,poly:1.498,v:1.2,era:'b32',mel:'G4 C5 E5 G5 . F5 E5 D5 C5 . G5'},
- koro:{n:'Koro',p:240,wave:'sine',mul:1,poly:1.26,v:1.4,era:'b32',mel:'E5 . G5 A5 . G5 E5 . D5 E5'},
- akor:{n:'Akor',p:180,wave:'square',mul:1,poly:1.26,v:.8,era:'renkli',mel:'D5 F#5 A5 . B5 A5 F#5 D5'}};
+  orkestra:{n:'Orchestra',p:220,wave:'triangle',mul:1,poly:1.498,v:1.2,era:'b32',mel:'G4 C5 E5 G5 . F5 E5 D5 C5 . G5'},
+ koro:{n:'Choir',p:240,wave:'sine',mul:1,poly:1.26,v:1.4,era:'b32',mel:'E5 . G5 A5 . G5 E5 . D5 E5'},
+ akor:{n:'Chord',p:180,wave:'square',mul:1,poly:1.26,v:.8,era:'renkli',mel:'D5 F#5 A5 . B5 A5 F#5 D5'}};
 const eraShort=id=>{const e=ERAS.find(x=>x.id===id);return e.n.split(' ')[0]};
 const toneOk=k=>!TONES[k].era||DEV||S.xp>=ERAS.find(e=>e.id===TONES[k].era).xp;
 const tone=()=>TONES[S.tone]||TONES.klasik;
@@ -161,21 +161,21 @@ function playMel(k){const T=TONES[k]||tone(),ns=T.mel.split(' ');ns.forEach((n,i
 
 /* ================= eras ================= */
 const ERAS=[
- {id:'lcd',n:'Monokrom LCD',xp:0,ready:true},
-   {id:'renkli',n:'Renkli LCD',xp:3000,ready:true,scr:{
-  klasik:{n:'Klasik renk',pal:{bg:'#e4ecd6',grid:'#33402f',1:'#26302a',2:'#1f5fbf',3:'#c8322d',4:'#d08a00',5:'#6b4f3a',6:'#e0561a',7:'#8a9a84'}},
-  gece:{n:'Gece modu',pal:{bg:'#141a22',grid:'#9fb0c8',1:'#d8e2ee',2:'#4fa3ff',3:'#ff5a5a',4:'#ffc93c',5:'#a08c74',6:'#ff8a3c',7:'#4a5868'}},
-  retro:{n:'Retro sepya',pal:{bg:'#efe2c4',grid:'#4a3826',1:'#3b2a1a',2:'#2f6b5e',3:'#a8322a',4:'#c9851c',5:'#7a5a3a',6:'#d0602a',7:'#a8957a'}},
-  seker:{n:'Şeker',pal:{bg:'#fbeef5',grid:'#5a4060',1:'#4a3a52',2:'#5a7cff',3:'#ff5f96',4:'#e8a820',5:'#9a7ab0',6:'#ff8a4a',7:'#c8b4d0'}}}},
+ {id:'lcd',n:'Mono LCD',xp:0,ready:true},
+   {id:'renkli',n:'Color LCD',xp:3000,ready:true,scr:{
+  klasik:{n:'Classic',pal:{bg:'#e4ecd6',grid:'#33402f',1:'#26302a',2:'#1f5fbf',3:'#c8322d',4:'#d08a00',5:'#6b4f3a',6:'#e0561a',7:'#8a9a84'}},
+  gece:{n:'Night mode',pal:{bg:'#141a22',grid:'#9fb0c8',1:'#d8e2ee',2:'#4fa3ff',3:'#ff5a5a',4:'#ffc93c',5:'#a08c74',6:'#ff8a3c',7:'#4a5868'}},
+  retro:{n:'Sepia',pal:{bg:'#efe2c4',grid:'#4a3826',1:'#3b2a1a',2:'#2f6b5e',3:'#a8322a',4:'#c9851c',5:'#7a5a3a',6:'#d0602a',7:'#a8957a'}},
+  seker:{n:'Candy',pal:{bg:'#fbeef5',grid:'#5a4060',1:'#4a3a52',2:'#5a7cff',3:'#ff5f96',4:'#e8a820',5:'#9a7ab0',6:'#ff8a4a',7:'#c8b4d0'}}}},
   {id:'b16',n:'16-bit',xp:9000,ready:true,b16:true,scr:{
-  konsol:{n:'Gece göğü',pal:{bg:'#141c44',bg2:'#3d5cb8',grid:'#ffffff',1:'#f2f4ff',2:'#42e0ff',3:'#ff4d6d',4:'#ffd23f',5:'#8a6a4a',6:'#ff9f1c',7:'#5468b0'}},
-  gunbatimi:{n:'Gün batımı',pal:{bg:'#2b1b4a',bg2:'#ff8a5c',grid:'#ffffff',1:'#fff3e0',2:'#3ad1c5',3:'#a0144a',4:'#ffe066',5:'#ffc07a',6:'#ff3d6e',7:'#b0608a'}},
-  orman:{n:'Orman',pal:{bg:'#0f3d2e',bg2:'#6fbe5f',grid:'#ffffff',1:'#f6ffe8',2:'#4ac8ff',3:'#d6304a',4:'#ffb627',5:'#6b4a2b',6:'#ff7a3c',7:'#2f7a4a'}},
-  crt:{n:'CRT tüp',crt:true,pal:{bg:'#0a0f0a',bg2:'#16261c',grid:'#ffffff',1:'#d8ffe0',2:'#5cf2ff',3:'#ff5c7a',4:'#ffe45c',5:'#9a8a7a',6:'#ffa04a',7:'#3a5a48'}}}},
+  konsol:{n:'Night sky',pal:{bg:'#141c44',bg2:'#3d5cb8',grid:'#ffffff',1:'#f2f4ff',2:'#42e0ff',3:'#ff4d6d',4:'#ffd23f',5:'#8a6a4a',6:'#ff9f1c',7:'#5468b0'}},
+  gunbatimi:{n:'Sunset',pal:{bg:'#2b1b4a',bg2:'#ff8a5c',grid:'#ffffff',1:'#fff3e0',2:'#3ad1c5',3:'#a0144a',4:'#ffe066',5:'#ffc07a',6:'#ff3d6e',7:'#b0608a'}},
+  orman:{n:'Forest',pal:{bg:'#0f3d2e',bg2:'#6fbe5f',grid:'#ffffff',1:'#f6ffe8',2:'#4ac8ff',3:'#d6304a',4:'#ffb627',5:'#6b4a2b',6:'#ff7a3c',7:'#2f7a4a'}},
+  crt:{n:'CRT tube',crt:true,pal:{bg:'#0a0f0a',bg2:'#16261c',grid:'#ffffff',1:'#d8ffe0',2:'#5cf2ff',3:'#ff5c7a',4:'#ffe45c',5:'#9a8a7a',6:'#ffa04a',7:'#3a5a48'}}}},
    {id:'b32',n:'32-bit',xp:20000,ready:true,b16:true,b32:true,scr:{
-  gunisigi:{n:'Gün ışığı',pal:{bg:'#4fb4f0',bg2:'#d8f2ff',grid:'#ffffff',1:'#1a2440',2:'#ff6a3d',3:'#7b3fe4',4:'#ffcc1a',5:'#8a5a3a',6:'#ff2f6d',7:'#7fa8c8'}},
-  neon:{n:'Neon gece',pal:{bg:'#0d0221',bg2:'#3a0d5a',grid:'#ffffff',1:'#f5f0ff',2:'#00f0ff',3:'#ff2a8a',4:'#ffe600',5:'#6a3cd0',6:'#ff7a00',7:'#4a3a9a'}},
-  okyanus:{n:'Okyanus',pal:{bg:'#023047',bg2:'#3fb0d0',grid:'#ffffff',1:'#f1faee',2:'#ffb703',3:'#e63946',4:'#ffd166',5:'#9c6644',6:'#fb8500',7:'#2a7a9a'}}}},
+  gunisigi:{n:'Daylight',pal:{bg:'#4fb4f0',bg2:'#d8f2ff',grid:'#ffffff',1:'#1a2440',2:'#ff6a3d',3:'#7b3fe4',4:'#ffcc1a',5:'#8a5a3a',6:'#ff2f6d',7:'#7fa8c8'}},
+  neon:{n:'Neon night',pal:{bg:'#0d0221',bg2:'#3a0d5a',grid:'#ffffff',1:'#f5f0ff',2:'#00f0ff',3:'#ff2a8a',4:'#ffe600',5:'#6a3cd0',6:'#ff7a00',7:'#4a3a9a'}},
+  okyanus:{n:'Ocean',pal:{bg:'#023047',bg2:'#3fb0d0',grid:'#ffffff',1:'#f1faee',2:'#ffb703',3:'#e63946',4:'#ffd166',5:'#9c6644',6:'#fb8500',7:'#2a7a9a'}}}},
   {id:'hd',n:'Modern HD',xp:40000}
 ];
 const eraOpen=e=>S.xp>=e.xp;
@@ -458,21 +458,21 @@ nmEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tapKe
 /* ================= scenes ================= */
 let scene=null,pop=null,R=null;
 const HINTS={
- menu:['Dokun: seç · Kaydır: gez · Sola kaydır: geri','Ok tuşları: gez · Enter: seç · Esc: geri'],
- swipe:['Kaydır: yön ver · Dokun: aksiyon','Ok tuşları · Boşluk · Esc: durdur'],
- stick:['Sol yarı: sürükle, hareket et · Sağ yarı: dokun ya da basılı tut','Ok tuşları: hareket · Boşluk: zıpla/ateş · Esc: durdur'],
- drag:['Parmağını sürükle · Dokun: topu at','Sol/sağ ok · Boşluk: topu at · Esc: durdur'],
-  press:['Ekrana dokun','Boşluk · Esc: durdur'],
- point:['Hedefe dokun','Ok tuşları · Boşluk · Esc: durdur']};
+ menu:['Tap: select · Swipe: move · Swipe left: back','Arrows: move · Enter: select · Esc: back'],
+ swipe:['Swipe: steer · Tap: action','Arrows · Space · Esc: pause'],
+ stick:['Left half: drag to move · Right half: tap or hold','Arrows: move · Space: jump/fire · Esc: pause'],
+ drag:['Drag · Tap: launch ball','Left/right · Space: launch · Esc: pause'],
+  press:['Tap the screen','Space · Esc: pause'],
+ point:['Tap the target','Arrows · Space · Esc: pause']};
 let lastMode='';
 const APP=location.protocol==='file:';
 function go(s){if(scene&&scene.leave)scene.leave();scene=s;vhsOsd=s.game?performance.now()+2200:null;if((s.game||s.quiet)&&pop){if(pop.t>40)toastQ.unshift(pop);pop=null}pressed.clear();if(s.enter)s.enter();backBtn.classList.toggle('off',!!s.noBack);syncChrome();if(APP)try{location.replace(s.noBack||s.home?'#home':'#in')}catch(e){}}
 const autoPause=()=>{if(scene&&scene.pause)scene.pause()};window.__pause=autoPause;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause()});
-function syncChrome(){const m=mode(),g=scene&&scene.game&&!scene.isPaused();backBtn.textContent=g?'II':'‹';backBtn.setAttribute('aria-label',g?'Durdur':'Geri');const h=(g&&scene.hint&&scene.hint())||HINTS[m];const tx=h[TOUCH?0:1];if(tx!==lastMode){lastMode=tx;hintEl.textContent=tx}}
+function syncChrome(){const m=mode(),g=scene&&scene.game&&!scene.isPaused();backBtn.textContent=g?'II':'‹';backBtn.setAttribute('aria-label',g?'Pause':'Back');const h=(g&&scene.hint&&scene.hint())||HINTS[m];const tx=h[TOUCH?0:1];if(tx!==lastMode){lastMode=tx;hintEl.textContent=tx}}
 const popup=(m,t=40)=>pop={m,t},toastQ=[],toast=(m,t=70)=>toastQ.push({m,t});
 
-function List(title,items,pick,back,sel=0,soft='Seç'){let i=sel,top=0;const N=12;return{
+function List(title,items,pick,back,sel=0,soft='Select'){let i=sel,top=0;const N=12;return{
  update(){const it=items();if(!it.length){if(P.back())back();return}if(P.u())i=(i-1+it.length)%it.length;if(P.d())i=(i+1)%it.length;i=Math.min(i,it.length-1);if(P.ok())pick(i,it[i]);else if(P.back())back()},
  tap(x,y){const it=items();if(y>=9&&y<9+N*8){const j=top+Math.floor((y-9)/8);if(j<it.length){i=j;if(S.kt)beep(1050,.04);pick(i,it[i])}return true}if(y>=H-10&&it.length)pick(i,it[i]);return true},
  draw(){const it=items(),sb=it.length>N;titleBar(typeof title==='function'?title():title);if(i<top)top=i;if(i>=top+N)top=i-N+1;
@@ -486,9 +486,9 @@ function Standby(){return{noBack:true,update(){if(P.ok()||P.a()||P.u()||P.d())go
  for(let i=0;i<4;i++){rect(0,72-i*8,1+i,6);rect(W-1-i,72-i*8,1+i,6)}
  ctext('BIT',12,1,2);ctext('SHIFT',26,1,2);
  const b=(FR>>4)&1;spr(['.##....##.','#..#..#..#','#...##...#','.###..###.'],27,44-b);rect(16,50-b,32,7);rect(30,50-b,4,7,0);frame(18,58,28,22);rect(30,58,4,22);
- ctext(`¤ ${S.gold} ALTIN`,84);xpBar(92,40);ctext(era().n.toLocaleUpperCase('tr'),99);softkey((FR>>4)&1?(TOUCH?'Dokun':'Enter'):DEV?'TEST MODU':'')}}}
+ ctext(`¤ ${S.gold} GOLD`,84);xpBar(92,40);ctext(era().n.toUpperCase(),99);softkey((FR>>4)&1?(TOUCH?'Tap':'Enter'):DEV?'TEST MODE':'')}}}
 
-const MainMenu=(sel=0)=>Object.assign(List('Menü',()=>[{t:'Rastgele tur'},{t:'Oyun seç'},{t:'Yolculuk'},{t:'Çağlar'},{t:'Mağaza'},{t:'Skorlar'},{t:'Ayarlar'}],i=>go([CountSel,GamePick,Journey,Eras,Shop,ScoresMenu,Settings][i]()),()=>go(Standby()),sel),{home:true,enter(){checkBadges();if(pendingRoad().length)setTimeout(()=>{if(scene&&scene.home)go(Chest(()=>go(MainMenu())))},0)}});
+const MainMenu=(sel=0)=>Object.assign(List('Menu',()=>[{t:'Random tour'},{t:'Pick a game'},{t:'Journey'},{t:'Eras'},{t:'Shop'},{t:'Scores'},{t:'Settings'}],i=>go([CountSel,GamePick,Journey,Eras,Shop,ScoresMenu,Settings][i]()),()=>go(Standby()),sel),{home:true,enter(){checkBadges();if(pendingRoad().length)setTimeout(()=>{if(scene&&scene.home)go(Chest(()=>go(MainMenu())))},0)}});
 
 const eraIdx=id=>Math.max(0,ERAS.findIndex(e=>e.id===(id||'lcd')));
 const inEra=k=>eraIdx(GAMES[k].era)<=eraIdx(era().id);
@@ -496,11 +496,11 @@ const playable=()=>S.un.filter(k=>GAMES[k]&&inEra(k));
 function CountSel(){const mx=()=>playable().length;S.n=Math.max(1,Math.min(mx(),S.n));const add=v=>{S.n=Math.max(1,Math.min(mx(),S.n+v))};return{
  update(){if(P.u()||P.r())add(1);if(P.d()||P.l())add(-1);if(P.ok()){save();startRun(S.n)}else if(P.back())go(MainMenu(0))},
  tap(x,y){if(y<92&&x<22){add(-1);beep(900,.03)}else if(y<92&&x>42){add(1);beep(900,.03)}else tapKey('ok');return true},
- draw(){titleBar('Kaç oyun?');text('◄',3,36,1,2);text('►',W-9,36,1,2);ctext(S.n,30,1,5);ctext('EN FAZLA',66);ctext(`${mx()} OYUN AÇIK`,74);ctext('SIRASI RASTGELE',86);softkey('Başla')}}}
+ draw(){titleBar('How many?');text('◄',3,36,1,2);text('►',W-9,36,1,2);ctext(S.n,30,1,5);ctext('MAX',66);ctext(`${mx()} GAMES OPEN`,74);ctext('RANDOM ORDER',86);softkey('Start')}}}
 
 /* direct pick: one chosen game, replayable, results don't enter the round table */
 const pickList=()=>playable().concat(S.un.filter(k=>GAMES[k]&&!inEra(k)));
-const GamePick=(sel=0)=>List('Oyun seç',()=>pickList().map(id=>({t:GAMES[id].n,r:!inEra(id)?'Ç'+(eraIdx(GAMES[id].era)+1):S.best[id]?String(S.best[id]):''})),i=>{const id=pickList()[i];if(!inEra(id)){popup(eraShort(GAMES[id].era).toLocaleUpperCase('tr')+' ÇAĞI');beep(150,.2,'sawtooth');return}R={q:[id],i:0,res:[],pick:i};go(Intro())},()=>go(MainMenu(1)),sel,'Oyna');
+const GamePick=(sel=0)=>List('Pick a game',()=>pickList().map(id=>({t:GAMES[id].n,r:!inEra(id)?'E'+(eraIdx(GAMES[id].era)+1):S.best[id]?String(S.best[id]):''})),i=>{const id=pickList()[i];if(!inEra(id)){popup(eraShort(GAMES[id].era).toUpperCase()+' ERA');beep(150,.2,'sawtooth');return}R={q:[id],i:0,res:[],pick:i};go(Intro())},()=>go(MainMenu(1)),sel,'Play');
 function exitRun(){const p=R&&R.pick;R=null;go(p!=null?GamePick(p):MainMenu(0))}
 /* every unlocked game at most once per run, only the order is random */
 function startRun(n){const pl=playable(),q=shuffle(pl).slice(0,Math.min(n,pl.length));R={q,i:0,res:[]};go(Intro())}
@@ -508,7 +508,7 @@ function startRun(n){const pl=playable(),q=shuffle(pl).slice(0,Math.min(n,pl.len
 function Intro(){const id=R.q[R.i],g=GAMES[id],lines=wrap(TOUCH?g.d:g.dk,15);let cd=0;return{
  update(){if(!cd){if(P.ok()||P.a()){cd=1;beep(600,.08)}else if(P.back()){exitRun()}}else{cd++;if(cd===25||cd===49)beep(600,.08);if(cd>=72){beep(1200,.18);go(GameScene(id))}}},
  tap(){if(!cd)tapKey('ok');return true},
- draw(){if(!cd){titleBar(R.pick!=null?'Serbest oyun':`Oyun ${R.i+1}/${R.q.length}`);ctext(g.n,14);rect((W-tw(g.n))>>1,20,tw(g.n),1);lines.slice(0,8).forEach((l,j)=>ctext(l,30+j*8));softkey(TOUCH?'Dokun: başla':'Enter: başla')}
+ draw(){if(!cd){titleBar(R.pick!=null?'Free play':`Game ${R.i+1}/${R.q.length}`);ctext(g.n,14);rect((W-tw(g.n))>>1,20,tw(g.n),1);lines.slice(0,8).forEach((l,j)=>ctext(l,30+j*8));softkey(TOUCH?'Tap: start':'Enter: start')}
   else{ctext(g.n,30);ctext(3-Math.floor((cd-1)/24),44,1,6)}}}}
 
 function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:true,gm:g,
@@ -519,7 +519,7 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
   if(P.back()){paused=true;for(const k of['left','right','up','down','5'])up(k);beep(500,.06);syncChrome();return}g.update();if(g.over!=null)go(Result(id,Math.max(0,Math.round(g.over)),g.st?g.st():{}))},
  tap(x,y){if(paused){tapKey(y<60?'ok':'c');return true}return g.tap?g.tap(x,y):false},
  drag(x){if(!paused&&g.drag)g.drag(x)},
-  draw(){if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}if(paused){box(4,36,56,40);ctext('DURAKLADI',40);rect(8,50,48,9);ctext('DEVAM',52,0);ctext('ÇIK',64)}}}}
+  draw(){if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}if(paused){box(4,36,56,40);ctext('PAUSED',40);rect(8,50,48,9);ctext('RESUME',52,0);ctext('QUIT',64)}}}}
 
 function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
   S.xp+=v;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
@@ -527,7 +527,7 @@ function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0)
  const cont=()=>{if(R.pick!=null){R.res=[];go(Intro())}else{R.i++;go(R.i<R.q.length?Intro():Final())}};
  return{update(){t++;if(t>15&&(P.ok()||P.a())){if(pendingRoad().length)go(Chest(cont));else cont()}else if(t>15&&P.back()){if(pendingRoad().length)go(Chest(exitRun));else exitRun()}},
  tap(){if(t>15)tapKey('ok');return true},
- draw(){titleBar(GAMES[id].n);ctext('PUAN',20);ctext(v,30,1,3);ctext(`+${gold} ¤`,54);if(nb&&(t>>3)&1)ctext('REKOR!',66);ctext(`+${v} XP`,80);xpBar(88);if(chest&&(t>>3)&1)ctext('SANDIK!',96);softkey(chest?'Sandık':R.pick!=null?'Tekrar':R.i+1<R.q.length?'Devam':'Sonuç')}}}
+ draw(){titleBar(GAMES[id].n);ctext('SCORE',20);ctext(v,30,1,3);ctext(`+${gold} ¤`,54);if(nb&&(t>>3)&1)ctext('RECORD!',66);ctext(`+${v} XP`,80);xpBar(88);if(chest&&(t>>3)&1)ctext('CHEST!',96);softkey(chest?'Chest':R.pick!=null?'Again':R.i+1<R.q.length?'Next':'Results')}}}
 
 /* tour bonus: grows with the number of games in the round */
 const tourBonus=(n,gold)=>n<2?0:Math.round(gold*(n-1)*.1)+n*10;
@@ -537,44 +537,44 @@ function Final(){const tot=R.res.reduce((a,x)=>a+x.v,0),gold=R.res.reduce((a,x)=
   if(P.ok())go(NameEntry(nm=>{S.name=nm;const d=new Date(),e={nm,s:tot,n,d:`${d.getDate()}.${d.getMonth()+1}`,t:Date.now()};S.hs.push(e);S.hs.sort((a,b)=>b.s-a.s);S.hs=S.hs.slice(0,20);save();R=null;go(Scores(e.t))}));
   else if(P.back()){exitRun()}},
  tap(){if(t>15)tapKey('ok');return true},
- draw(){titleBar('Tur bitti');ctext(`${n} OYUN`,14);ctext('TOPLAM',22);ctext(tot,32,1,3);ctext(`+${gold} ¤`,52);if(bonus)ctext(`TUR BONUSU +${bonus}`,62);if(bonus)ctext(`(${n} OYUN)`,70);ctext(rank<=10?`TABLODA ${rank}.`:'İLK 10 DIŞI',80);softkey('Kaydet')}}}
+ draw(){titleBar('Tour over');ctext(`${n} GAMES`,14);ctext('TOTAL',22);ctext(tot,32,1,3);ctext(`+${gold} ¤`,52);if(bonus)ctext(`TOUR BONUS +${bonus}`,62);if(bonus)ctext(`(${n} GAMES)`,70);ctext(rank<=10?`RANK ${rank}`:'NOT IN TOP 10',80);softkey('Save')}}}
 
-function NameEntry(done){const clean=()=>nmEl.value.toLocaleUpperCase('tr').replace(/[^A-ZÇĞİÖŞÜ0-9 .!-]/g,'').slice(0,8);return{
+function NameEntry(done){const clean=()=>nmEl.value.toUpperCase().replace(/[^A-ZÇĞİÖŞÜ0-9 .!-]/g,'').slice(0,8);return{
  enter(){nmEl.value=S.name||'';nmEl.classList.add('on');placeName();try{nmEl.focus({preventScroll:true})}catch(e){}},
  leave(){nmEl.blur();nmEl.classList.remove('on')},
- update(){if(P.back()){go(MainMenu(0));return}if(pressed.has('ok'))done(clean().trim()||'OYUNCU')},
+ update(){if(P.back()){go(MainMenu(0));return}if(pressed.has('ok'))done(clean().trim()||'PLAYER')},
  tap(x,y){if(y>=H-12)tapKey('ok');else nmEl.focus();return true},
- draw(){titleBar('Adını yaz');frame(2,20,60,11);const s=clean(),x=text(s,5,23),f=document.activeElement===nmEl;if(f&&(FR>>3)&1&&s.length<8)rect(x,23,3,5);
-  if(!f){ctext(TOUCH?'KUTUYA DOKUN':'KUTUYA TIKLA',40);ctext('VE YAZ',48)}softkey('Tamam')}}}
+ draw(){titleBar('Your name');frame(2,20,60,11);const s=clean(),x=text(s,5,23),f=document.activeElement===nmEl;if(f&&(FR>>3)&1&&s.length<8)rect(x,23,3,5);
+  if(!f){ctext(TOUCH?'TAP THE BOX':'CLICK THE BOX',40);ctext('AND TYPE',48)}softkey('OK')}}}
 
-const ScoresMenu=(sel=0)=>List('Skorlar',()=>[{t:'En iyi turlar'},{t:'Oyun rekorları'},{t:'Rozetler',r:`${S.bd.length}/${BADGES.length}`}],i=>go([Scores,Records,Badges][i]()),()=>go(MainMenu(5)),sel);
+const ScoresMenu=(sel=0)=>List('Scores',()=>[{t:'Best tours'},{t:'Game records'},{t:'Badges',r:`${S.bd.length}/${BADGES.length}`}],i=>go([Scores,Records,Badges][i]()),()=>go(MainMenu(5)),sel);
 function Scores(mark){const it=S.hs.slice(0,10).map((x,i)=>({t:`${i+1}.${String(x.nm).slice(0,8)}`,r:String(x.s),m:x.t===mark}));const sel=Math.max(0,it.findIndex(x=>x.m));
- return List('En iyi turlar',()=>it.length?it:[{t:'Henüz yok'}],()=>{},()=>go(ScoresMenu(0)),sel,'')}
-const Badges=(sel=0)=>List(()=>`Rozetler ${S.bd.length}/${BADGES.length}`,()=>BADGES.map(b=>({t:S.bd.includes(b.k)?b.n:'? ? ?',r:S.bd.includes(b.k)?'+':''})),i=>go(BadgeInfo(i)),()=>go(ScoresMenu(2)),sel,'Bak');
+ return List('Best tours',()=>it.length?it:[{t:'None yet'}],()=>{},()=>go(ScoresMenu(0)),sel,'')}
+const Badges=(sel=0)=>List(()=>`Badges ${S.bd.length}/${BADGES.length}`,()=>BADGES.map(b=>({t:S.bd.includes(b.k)?b.n:'? ? ?',r:S.bd.includes(b.k)?'+':''})),i=>go(BadgeInfo(i)),()=>go(ScoresMenu(2)),sel,'View');
 function BadgeInfo(i){const b=BADGES[i],has=S.bd.includes(b.k),ls=wrap(b.d,15);return{
  update(){if(P.back()||P.ok())go(Badges(i))},tap(){tapKey('ok');return true},
- draw(){titleBar('Rozet');ink('esya');const y=14;frame(24,y,16,16);frame(26,y+2,12,12);if(has){rect(28,y+4,8,8);rect(30,y+16,4,4)}else ctext('?',y+5);ink();
-  ctext(has?b.n:'? ? ?',36);ls.forEach((l,j)=>ctext(l,48+j*8));ctext(`ÖDÜL ${b.g} ¤`,84);ctext(has?'KAZANILDI':'KİLİTLİ',94);softkey('Geri')}}}
-function Eras(sel=Math.max(0,ERAS.findIndex(e=>e.id===era().id))){const L=List('Çağlar',()=>ERAS.map(e=>({t:e.n,r:era().id===e.id?'►':!eraOpen(e)&&!(DEV&&e.scr)?kfmt(e.xp):eraPlayable(e)?'':'Yakında'})),
- (i)=>{const e=ERAS[i];if(!eraOpen(e)&&!(DEV&&e.scr)){popup(`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}if(!eraPlayable(e)){popup('YAKINDA!');return}
-  S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup(e.n.toLocaleUpperCase('tr').slice(0,14))},()=>go(MainMenu(3)),sel);
- const d=L.draw;L.draw=()=>{d();const y=60;ink();ctext('DENEYİM',y);ctext(`${S.xp} XP`,y+8);xpBar(y+16);const n=nextEra();ctext(n?`${n.n.split(' ')[0]}: ${kfmt(n.xp)}`:'HEPSİ AÇIK',y+24);};return L}
-const Records=()=>List('Rekorlar',()=>Object.entries(GAMES).map(([k,g])=>({t:g.n,r:S.un.includes(k)?String(S.best[k]??'-'):'Kilit'})),()=>{},()=>go(ScoresMenu(1)),0,'');
+ draw(){titleBar('Badge');ink('esya');const y=14;frame(24,y,16,16);frame(26,y+2,12,12);if(has){rect(28,y+4,8,8);rect(30,y+16,4,4)}else ctext('?',y+5);ink();
+  ctext(has?b.n:'? ? ?',36);ls.forEach((l,j)=>ctext(l,48+j*8));ctext(`REWARD ${b.g} ¤`,84);ctext(has?'EARNED':'LOCKED',94);softkey('Back')}}}
+function Eras(sel=Math.max(0,ERAS.findIndex(e=>e.id===era().id))){const L=List('Eras',()=>ERAS.map(e=>({t:e.n,r:era().id===e.id?'►':!eraOpen(e)&&!(DEV&&e.scr)?kfmt(e.xp):eraPlayable(e)?'':'Soon'})),
+ (i)=>{const e=ERAS[i];if(!eraOpen(e)&&!(DEV&&e.scr)){popup(`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}if(!eraPlayable(e)){popup('SOON!');return}
+  S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup(e.n.toUpperCase().slice(0,14))},()=>go(MainMenu(3)),sel);
+ const d=L.draw;L.draw=()=>{d();const y=60;ink();ctext('EXPERIENCE',y);ctext(`${S.xp} XP`,y+8);xpBar(y+16);const n=nextEra();ctext(n?`${n.n.split(' ')[0]}: ${kfmt(n.xp)}`:'ALL OPEN',y+24);};return L}
+const Records=()=>List('Records',()=>Object.entries(GAMES).map(([k,g])=>({t:g.n,r:S.un.includes(k)?String(S.best[k]??'-'):'Locked'})),()=>{},()=>go(ScoresMenu(1)),0,'');
 
-const Settings=(sel=0)=>List('Ayarlar',()=>[{t:'Ses',r:S.mute?'Kapalı':'Açık'},{t:'Tuş sesi',r:S.kt?'Açık':'Kapalı'},{t:'VHS efekti',r:S.vhs?'Açık':'Kapalı'}],i=>{if(i===0)S.mute=!S.mute;else if(i===1)S.kt=!S.kt;else{S.vhs=!S.vhs;applyVhs()}save();beep(900,.05)},()=>go(MainMenu(6)),sel,'Değiştir');
+const Settings=(sel=0)=>List('Settings',()=>[{t:'Sound',r:S.mute?'Off':'On'},{t:'Key sound',r:S.kt?'On':'Off'},{t:'VHS effect',r:S.vhs?'On':'Off'}],i=>{if(i===0)S.mute=!S.mute;else if(i===1)S.kt=!S.kt;else{S.vhs=!S.vhs;applyVhs()}save();beep(900,.05)},()=>go(MainMenu(6)),sel,'Change');
 
-const Shop=(sel=0)=>List(()=>`Mağaza ¤${S.gold}`,()=>[{t:'Skinler'},{t:'Ekranlar'},{t:'Zil sesleri'}],i=>go([SkinGames,ScreenEras,ShopTones][i]()),()=>go(MainMenu(4)),sel);
+const Shop=(sel=0)=>List(()=>`Shop ¤${S.gold}`,()=>[{t:'Skins'},{t:'Screens'},{t:'Ringtones'}],i=>go([SkinGames,ScreenEras,ShopTones][i]()),()=>go(MainMenu(4)),sel);
 function ScreenEras(sel=Math.max(0,ERAS.findIndex(e=>e.id===era().id))){const usable=e=>(eraOpen(e)||DEV&&e.scr)&&eraPlayable(e);
- return List('Ekranlar',()=>ERAS.map(e=>({t:e.n,r:usable(e)?(era().id===e.id?'► ':'')+Object.keys(eraScr(e)).length:!eraOpen(e)?kfmt(e.xp):'Yakında'})),
- i=>{const e=ERAS[i];if(!usable(e)){popup(eraOpen(e)?'YAKINDA!':`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}go(EraScreens(i))},()=>go(Shop(1)),sel)}
+ return List('Screens',()=>ERAS.map(e=>({t:e.n,r:usable(e)?(era().id===e.id?'► ':'')+Object.keys(eraScr(e)).length:!eraOpen(e)?kfmt(e.xp):'Soon'})),
+ i=>{const e=ERAS[i];if(!usable(e)){popup(eraOpen(e)?'SOON!':`${kfmt(e.xp)} XP`);beep(150,.2,'sawtooth');return}go(EraScreens(i))},()=>go(Shop(1)),sel)}
 function EraScreens(ei,sel){const e=ERAS[ei],ks=()=>Object.keys(eraScr(e));if(sel==null)sel=Math.max(0,ks().indexOf(eraCur(e)));
- return List(e.n,()=>ks().map(k=>({t:eraScr(e)[k].n,r:era().id===e.id&&eraCur(e)===k?'Takılı':''})),
- i=>{const k=ks()[i];if(e.id==='lcd')S.lc=k;else{S.esc=S.esc||{};S.esc[e.id]=k}S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup('TAKILDI!')},()=>go(ScreenEras(ei)),sel,'Tak')}
-const buy=p=>{if(S.gold<p){popup('YETMEZ!');beep(150,.2,'sawtooth');return false}S.gold-=p;beep(1300,.25,'triangle');return true};
-const ShopSkin=(title,SET,own,cur,back)=>List(()=>`${title} ¤${S.gold}`,()=>Object.entries(SET).map(([k,c])=>({t:c.n,r:S[cur]===k?'Takılı':S[own].includes(k)?'Var':c.era&&!DEV&&!eraOpen(ERAS[eraIdx(c.era)])?'Ç'+(eraIdx(c.era)+1):c.p?c.p+'¤':'Bedava',k})),(i,it)=>{if(!S[own].includes(it.k)){const ce=SET[it.k].era;if(ce&&!DEV&&!eraOpen(ERAS[eraIdx(ce)])){popup(eraShort(ce).toLocaleUpperCase('tr')+' ÇAĞI');beep(150,.2,'sawtooth');return}if(!buy(SET[it.k].p))return;S[own].push(it.k)}S[cur]=it.k;save();applySkin();popup('TAKILDI!')},back,0,'Seç');
-const SkinGames=(sel=0)=>List(()=>`Skinler ¤${S.gold}`,()=>SKINSETS.map(k=>({t:k.t,r:`${S[k.own].length}/${Object.keys(k.SET).length}`})),i=>{const k=SKINSETS[i];go(ShopSkin(k.t,k.SET,k.own,k.cur,()=>go(SkinGames(i))))},()=>go(Shop(0)),sel);
-const ShopTones=(sel=Math.max(0,Object.keys(TONES).indexOf(S.tone)))=>List(()=>`Sesler ¤${S.gold}`,()=>Object.entries(TONES).map(([k,c])=>({t:c.n,r:S.tone===k?'Takılı':S.tones.includes(k)?'Var':!toneOk(k)?eraShort(c.era):c.p?c.p+'¤':'Bedava',k})),
- (i,it)=>{if(!S.tones.includes(it.k)){if(!toneOk(it.k)){popup(eraShort(TONES[it.k].era).toLocaleUpperCase('tr')+' ÇAĞI');beep(150,.2,'sawtooth');return}if(!buy(TONES[it.k].p))return;S.tones.push(it.k)}S.tone=it.k;save();popup('TAKILDI!');setTimeout(()=>playMel(it.k),350)},()=>go(Shop(2)),sel,'Seç');
+ return List(e.n,()=>ks().map(k=>({t:eraScr(e)[k].n,r:era().id===e.id&&eraCur(e)===k?'In use':''})),
+ i=>{const k=ks()[i];if(e.id==='lcd')S.lc=k;else{S.esc=S.esc||{};S.esc[e.id]=k}S.era=e.id;save();applySkin();beep(1300,.2,'triangle');popup('EQUIPPED!')},()=>go(ScreenEras(ei)),sel,'Equip')}
+const buy=p=>{if(S.gold<p){popup('NOT ENOUGH!');beep(150,.2,'sawtooth');return false}S.gold-=p;beep(1300,.25,'triangle');return true};
+const ShopSkin=(title,SET,own,cur,back)=>List(()=>`${title} ¤${S.gold}`,()=>Object.entries(SET).map(([k,c])=>({t:c.n,r:S[cur]===k?'In use':S[own].includes(k)?'Owned':c.era&&!DEV&&!eraOpen(ERAS[eraIdx(c.era)])?'E'+(eraIdx(c.era)+1):c.p?c.p+'¤':'Free',k})),(i,it)=>{if(!S[own].includes(it.k)){const ce=SET[it.k].era;if(ce&&!DEV&&!eraOpen(ERAS[eraIdx(ce)])){popup(eraShort(ce).toUpperCase()+' ERA');beep(150,.2,'sawtooth');return}if(!buy(SET[it.k].p))return;S[own].push(it.k)}S[cur]=it.k;save();applySkin();popup('EQUIPPED!')},back,0,'Select');
+const SkinGames=(sel=0)=>List(()=>`Skins ¤${S.gold}`,()=>SKINSETS.map(k=>({t:k.t,r:`${S[k.own].length}/${Object.keys(k.SET).length}`})),i=>{const k=SKINSETS[i];go(ShopSkin(k.t,k.SET,k.own,k.cur,()=>go(SkinGames(i))))},()=>go(Shop(0)),sel);
+const ShopTones=(sel=Math.max(0,Object.keys(TONES).indexOf(S.tone)))=>List(()=>`Tones ¤${S.gold}`,()=>Object.entries(TONES).map(([k,c])=>({t:c.n,r:S.tone===k?'In use':S.tones.includes(k)?'Owned':!toneOk(k)?eraShort(c.era):c.p?c.p+'¤':'Free',k})),
+ (i,it)=>{if(!S.tones.includes(it.k)){if(!toneOk(it.k)){popup(eraShort(TONES[it.k].era).toUpperCase()+' ERA');beep(150,.2,'sawtooth');return}if(!buy(TONES[it.k].p))return;S.tones.push(it.k)}S.tone=it.k;save();popup('EQUIPPED!');setTimeout(()=>playMel(it.k),350)},()=>go(Shop(2)),sel,'Select');
 
 /* ================= journey (Evoland-style): play -> XP -> chests along a fixed road ================= */
 const ROAD=[
@@ -583,8 +583,8 @@ const ROAD=[
  {xp:3000,k:'e',v:'renkli'},{xp:3800,k:'a',v:200},{xp:4800,k:'a',v:250},{xp:6000,k:'a',v:300},{xp:7400,k:'a',v:350},
  {xp:9000,k:'e',v:'b16'},{xp:10500,k:'g',v:'kosucu'},{xp:12500,k:'a',v:400},{xp:15000,k:'a',v:500},
  {xp:20000,k:'e',v:'b32'},{xp:40000,k:'e',v:'hd'}];
-const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} altın`:ERAS.find(e=>e.id===s.v).n;
-const roadKind=s=>s.k==='g'?'YENİ OYUN':s.k==='a'?'ALTIN':'YENİ ÇAĞ';
+const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} gold`:ERAS.find(e=>e.id===s.v).n;
+const roadKind=s=>s.k==='g'?'NEW GAME':s.k==='a'?'GOLD':'NEW ERA';
 const pendingRoad=()=>ROAD.slice(S.rd||0).filter(s=>S.xp>=s.xp);
 const nextRoad=()=>ROAD[S.rd||0];
 function claim(s){S.rd=(S.rd||0)+1;if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v);if(s.k==='a')S.gold+=s.v;save()}
@@ -596,54 +596,54 @@ function Chest(done){let st=pendingRoad()[0],ph=0,t=0;if(!st)return{noBack:true,
  update(){t++;if(ph===0&&t>10&&(P.ok()||P.a())){ph=1;t=0;[0,4,7,12].forEach((n,i)=>setTimeout(()=>beep(523*2**(n/12),.12,'square'),i*90))}
   else if(ph===1&&t>25&&(P.ok()||P.a()))next()},
  tap(){tapKey('ok');return true},
- draw(){titleBar('Yolculuk');const cx=32,b=ph===0?Math.round(Math.abs(Math.sin(t/5))*3):0,y=52-b;ink('esya');
-  if(ph===0){frame(cx-10,y,20,14);rect(cx-10,y+4,20,1);rect(cx-1,y+3,2,4);ink();ctext('SANDIK!',30);softkey(TOUCH?'Dokun: aç':'Enter: aç')}
+ draw(){titleBar('Journey');const cx=32,b=ph===0?Math.round(Math.abs(Math.sin(t/5))*3):0,y=52-b;ink('esya');
+  if(ph===0){frame(cx-10,y,20,14);rect(cx-10,y+4,20,1);rect(cx-1,y+3,2,4);ink();ctext('CHEST!',30);softkey(TOUCH?'Tap: open':'Enter: open')}
   else{frame(cx-10,y+4,20,10);frame(cx-10,y-4-Math.min(8,t),20,5);
    for(let a=0;a<8;a++){const an=a/8*Math.PI*2+t/20,r0=12+(t%10),r1=r0+5;for(let k=r0;k<r1;k++)px(cx+Math.cos(an)*k,y+2+Math.sin(an)*k)}
-   ink();if(t>8){ctext(roadKind(st),18);const nm=roadName(st);ctext(nm,78,1,tw(nm)*2<62?2:1)}if(t>25)softkey(st.k==='e'?'Geç':'Tamam')}}}}
+   ink();if(t>8){ctext(roadKind(st),18);const nm=roadName(st);ctext(nm,78,1,tw(nm)*2<62?2:1)}if(t>25)softkey(st.k==='e'?'Skip':'OK')}}}}
 /* era shift: the old era breaks apart, the new one assembles pixel by pixel */
 const NZ=new Float32Array(W*H).map(()=>Math.random());
-function EraShift(e,done){let t=0;const nm=e.n.toLocaleUpperCase('tr');return{noBack:true,quiet:true,
+function EraShift(e,done){let t=0;const nm=e.n.toUpperCase();return{noBack:true,quiet:true,
  update(){t++;if(t===1)for(let i=0;i<5;i++)setTimeout(()=>beep(900-i*140,.08,'sawtooth'),i*70);
   if(t===34){S.era=e.id;save();applySkin()}if(t===40)playMel(S.tone);if(t>80&&(P.ok()||P.a()))done()},
  tap(){if(t>80)tapKey('ok');return true},
  draw(){if(t<34){ctext('BIT',30,1,2);ctext('SHIFT',44,1,2);const p=t/34;for(let i=0;i<W*H;i++)if(NZ[i]<p*.9)buf[i]=NZ[(i*7)%(W*H)]<.5?1:0}
-  else{const p=Math.min(1,(t-34)/40);ctext('YENİ ÇAĞ',30);ctext(nm,44,1,tw(nm)*2<62?2:1);for(let i=0;i<5;i++){INK=2+i;rect(12+i*9,66,7,7)}INK=1;
-   for(let i=0;i<W*H;i++)if(NZ[i]>p)buf[i]=NZ[(i*13)%(W*H)]<.08?1:0;ink();if(t>80)softkey(TOUCH?'Dokun':'Enter')}}}}
-const Journey=(sel=Math.min(ROAD.length-1,S.rd||0))=>{const L=List(()=>`Yolculuk ${kfmt(S.xp)}`,()=>ROAD.map((s,i)=>i<(S.rd||0)?{t:roadName(s),r:'+'}:i===(S.rd||0)?{t:'SANDIK',r:kfmt(s.xp)}:{t:'? ? ?',r:kfmt(s.xp)}),
+  else{const p=Math.min(1,(t-34)/40);ctext('NEW ERA',30);ctext(nm,44,1,tw(nm)*2<62?2:1);for(let i=0;i<5;i++){INK=2+i;rect(12+i*9,66,7,7)}INK=1;
+   for(let i=0;i<W*H;i++)if(NZ[i]>p)buf[i]=NZ[(i*13)%(W*H)]<.08?1:0;ink();if(t>80)softkey(TOUCH?'Tap':'Enter')}}}}
+const Journey=(sel=Math.min(ROAD.length-1,S.rd||0))=>{const L=List(()=>`Journey ${kfmt(S.xp)}`,()=>ROAD.map((s,i)=>i<(S.rd||0)?{t:roadName(s),r:'+'}:i===(S.rd||0)?{t:'CHEST',r:kfmt(s.xp)}:{t:'? ? ?',r:kfmt(s.xp)}),
  i=>{const s=ROAD[i];popup(i<(S.rd||0)?roadKind(s):`${kfmt(s.xp)} XP`)},()=>go(MainMenu(2)),sel,'');return L};
 
 /* ================= badges ================= */
 const tours=()=>S.tours||0;
 const BADGES=[
- {k:'ilk',n:'İlk Adım',d:'İlk oyununu bitir.',g:20,c:x=>x.id},
- {k:'yilan',n:'Uzun Yılan',d:'Yılan 25 boya ulaşsın.',g:60,c:x=>x.id==='yilan'&&x.st.len>=25},
- {k:'yaris',n:'Hız Tutkunu',d:'Yarış: 500 metre git.',g:60,c:x=>x.id==='yaris'&&x.v>=500},
- {k:'top',n:'Göğe Doğru',d:'Zıpzıp Top: 600 puan.',g:60,c:x=>x.id==='top'&&x.v>=600},
- {k:'duvar',n:'Duvar Ustası',d:'Duvar Kır: 3. bölüme ulaş.',g:80,c:x=>x.id==='duvar'&&x.st.lv>=2},
- {k:'uzay',n:'As Pilot',d:'Uzay Savaşı: 500 puan.',g:80,c:x=>x.id==='uzay'&&x.v>=500},
- {k:'catisma',n:'Keskin Nişancı',d:'Çatışma: 50 düşman indir.',g:80,c:x=>x.id==='catisma'&&x.v>=500},
-  {k:'kanat',n:'Kuş Bakışı',d:'Kanat: 20 borudan geç.',g:80,c:x=>x.id==='kanat'&&x.st.passed>=20},
- {k:'kule',n:'Gökdelen',d:'Kule: 25 kat çık.',g:80,c:x=>x.id==='kule'&&x.st.kat>=25},
- {k:'melodi',n:'Kulak Zevki',d:'Yeni bir zil sesi al.',g:40,c:()=>S.tones.length>1},
-  {k:'kosucu',n:'Uzun Yol',d:'Koşucu: 500 metre koş.',g:120,c:x=>x.id==='kosucu'&&x.st.m>=500},
- {k:'cag16',n:'Konsol Çocuğu',d:'16-bit çağını aç.',g:400,c:()=>S.xp>=ERAS[2].xp},
-  {k:'cag32',n:'Çağ Atlayan',d:'32-bit çağını aç.',g:500,c:()=>S.xp>=ERAS[3].xp},
- {k:'tur4',n:'Turcu',d:'4 oyunluk rastgele turu bitir.',g:50,c:x=>x.tour>=4},
- {k:'tur8',n:'Maratoncu',d:'8 oyunluk rastgele turu bitir.',g:150,c:x=>x.tour>=8},
- {k:'tur10',n:'Müdavim',d:'10 rastgele tur bitir.',g:120,c:()=>tours()>=10},
- {k:'rekor',n:'Rekortmen',d:'5 farklı oyunda rekor kır.',g:100,c:()=>Object.keys(S.best).length>=5},
- {k:'stil',n:'Stil Sahibi',d:'Mağazadan bir skin al.',g:40,c:()=>SKINSETS.some(k=>S[k.own].length>1)},
- {k:'koleksiyon',n:'Koleksiyoncu',d:'Bütün oyunları aç.',g:200,c:()=>Object.keys(GAMES).every(k=>S.un.includes(k))},
- {k:'zengin',n:'Kumbara',d:'1000 altın biriktir.',g:50,c:()=>S.gold>=1000},
- {k:'cag',n:'Zaman Yolcusu',d:'Renkli LCD çağını aç.',g:250,c:()=>S.xp>=ERAS[1].xp}
+ {k:'ilk',n:'First Step',d:'Finish your first game.',g:20,c:x=>x.id},
+ {k:'yilan',n:'Long Snake',d:'Snake: reach length 25.',g:60,c:x=>x.id==='yilan'&&x.st.len>=25},
+ {k:'yaris',n:'Speed Freak',d:'Racer: drive 500 m.',g:60,c:x=>x.id==='yaris'&&x.v>=500},
+ {k:'top',n:'Sky High',d:'Bounce: score 600.',g:60,c:x=>x.id==='top'&&x.v>=600},
+ {k:'duvar',n:'Wall Master',d:'Brick Break: reach level 3.',g:80,c:x=>x.id==='duvar'&&x.st.lv>=2},
+ {k:'uzay',n:'Ace Pilot',d:'Space War: score 500.',g:80,c:x=>x.id==='uzay'&&x.v>=500},
+ {k:'catisma',n:'Sharpshooter',d:'Shootout: 50 kills.',g:80,c:x=>x.id==='catisma'&&x.v>=500},
+  {k:'kanat',n:'Bird Brain',d:'Flap: pass 20 pipes.',g:80,c:x=>x.id==='kanat'&&x.st.passed>=20},
+ {k:'kule',n:'Skyscraper',d:'Tower: 25 floors.',g:80,c:x=>x.id==='kule'&&x.st.kat>=25},
+ {k:'melodi',n:'Good Ear',d:'Buy a new ringtone.',g:40,c:()=>S.tones.length>1},
+  {k:'kosucu',n:'Long Run',d:'Runner: run 500 m.',g:120,c:x=>x.id==='kosucu'&&x.st.m>=500},
+ {k:'cag16',n:'Console Kid',d:'Unlock the 16-bit era.',g:400,c:()=>S.xp>=ERAS[2].xp},
+  {k:'cag32',n:'Era Jumper',d:'Unlock the 32-bit era.',g:500,c:()=>S.xp>=ERAS[3].xp},
+ {k:'tur4',n:'Tourist',d:'Finish a 4-game tour.',g:50,c:x=>x.tour>=4},
+ {k:'tur8',n:'Marathoner',d:'Finish an 8-game tour.',g:150,c:x=>x.tour>=8},
+ {k:'tur10',n:'Regular',d:'Finish 10 tours.',g:120,c:()=>tours()>=10},
+ {k:'rekor',n:'Record Setter',d:'Set records in 5 games.',g:100,c:()=>Object.keys(S.best).length>=5},
+ {k:'stil',n:'Stylish',d:'Buy a skin.',g:40,c:()=>SKINSETS.some(k=>S[k.own].length>1)},
+ {k:'koleksiyon',n:'Collector',d:'Unlock every game.',g:200,c:()=>Object.keys(GAMES).every(k=>S.un.includes(k))},
+ {k:'zengin',n:'Piggy Bank',d:'Save 1000 gold.',g:50,c:()=>S.gold>=1000},
+ {k:'cag',n:'Time Traveler',d:'Unlock the Color LCD era.',g:250,c:()=>S.xp>=ERAS[1].xp}
 ];
 function checkBadges(x={}){x={st:{},...x};let any=false;for(const b of BADGES){if(S.bd.includes(b.k))continue;let ok=false;try{ok=!!b.c(x)}catch(e){}
- if(ok){S.bd.push(b.k);S.gold+=b.g;any=true;toast(`ROZET!\n${b.n}\n+${b.g} ¤`,75);setTimeout(()=>{beep(1000,.1,'triangle');setTimeout(()=>beep(1500,.18,'triangle'),110)},50)}}
+ if(ok){S.bd.push(b.k);S.gold+=b.g;any=true;toast(`BADGE!\n${b.n}\n+${b.g} ¤`,75);setTimeout(()=>{beep(1000,.1,'triangle');setTimeout(()=>beep(1500,.18,'triangle'),110)},50)}}
  if(any)save()}
 const xpBar=(y,w=56)=>{const n=nextRoad(),p0=(S.rd?ROAD[S.rd-1].xp:0),x=(W-w)>>1;frame(x,y,w,5);
  const f=n?(S.xp-p0)/(n.xp-p0):1;rect(x+1,y+1,Math.round((w-2)*Math.min(1,f)),3);return n};
-const kfmt=v=>v>=10000?Math.floor(v/1000)+'B':String(v);
+const kfmt=v=>v>=10000?Math.floor(v/1000)+'K':String(v);
 
 /* ================= games (64 x 112, play area y 7..111) ================= */
 const TREE=['.#.','###','###','.#.'];
@@ -767,14 +767,14 @@ function duvar(){const o={over:null};let x=25,stuck=true,lives=3,score=0,t=0,dea
  o.st=()=>({lv});
  o.draw=()=>{for(const b of br){ink(b.k==='#'?'arka':'duvar');if(b.k==='#'){frame(b.x,b.y,8,3);px(b.x+2,b.y+1);px(b.x+4,b.y+1);px(b.x+6,b.y+1)}else if(b.k==='2'&&b.hp===1)frame(b.x,b.y,8,3);else{rect(b.x,b.y,8,3);if(b.k==='2'){px(b.x+2,b.y+1,0);px(b.x+5,b.y+1,0)}}}
   ink('oyuncu');rect(x,PY,pw,2);
-  if(stuck){ink('mermi');if(!dead)rect(x+pw/2-1,PY-3,2,2);ink();if(banner>0){box(10,60,44,13);ctext(`BÖLÜM ${lv+1}`,64)}else if((FR>>4)&1)ctext(TOUCH?'DOKUN: AT':'BOŞLUK: AT',66)}
+  if(stuck){ink('mermi');if(!dead)rect(x+pw/2-1,PY-3,2,2);ink();if(banner>0){box(10,60,44,13);ctext(`LEVEL ${lv+1}`,64)}else if((FR>>4)&1)ctext(TOUCH?'TAP: LAUNCH':'SPACE: LAUNCH',66)}
   ink('mermi');for(const b of balls)rect(b.x,b.y,2,2);
   ink('esya');for(const c of caps){frame(c.x,c.y,6,5);rect(c.x+2,c.y+1,2,3);rect(c.x+1,c.y+2,4,1)}
-  hud(`B${lv+1} ${score}`+(balls.length>1?` x${balls.length}`:''),hearts(lives))};
+  hud(`L${lv+1} ${score}`+(balls.length>1?` x${balls.length}`:''),hearts(lives))};
  o.scene=()=>{const ob=[];for(const b of br)ob.push({k:'brick',x:b.x,y:b.y,bk:b.k,hp:b.hp});
   ob.push({k:'paddle',x,y:PY,w:pw});if(stuck&&!dead)ob.push({k:'dball',x:x+pw/2-1,y:PY-3});for(const b of balls)ob.push({k:'dball',x:b.x,y:b.y});
   for(const c of caps)ob.push({x:c.x,y:c.y,s:['######','#.##.#','#....#','#.##.#','######'],r:4,sh:1});
-  return{bg:'night',t,objs:ob,hud:()=>{ink();if(stuck){if(banner>0){box(10,60,44,13);ctext(`BÖLÜM ${lv+1}`,64)}else if((FR>>4)&1)ctext(TOUCH?'DOKUN: AT':'BOŞLUK: AT',66)}hud(`B${lv+1} ${score}`+(balls.length>1?` x${balls.length}`:''),hearts(lives))}}};
+  return{bg:'night',t,objs:ob,hud:()=>{ink();if(stuck){if(banner>0){box(10,60,44,13);ctext(`LEVEL ${lv+1}`,64)}else if((FR>>4)&1)ctext(TOUCH?'TAP: LAUNCH':'SPACE: LAUNCH',66)}hud(`L${lv+1} ${score}`+(balls.length>1?` x${balls.length}`:''),hearts(lives))}}};
  return o}
 
 function uzay(){const o={over:null};let sx=28,tx=null,bul=[],en=[],eb=[],boom=[],lives=3,inv=0,cd=0,t=0,score=0,spawn=30,dead=0;const sy=100;
@@ -860,12 +860,12 @@ function kanat(){const o={over:null},BX=14;let y=50,vy=0,t=0,started=false,pipes
   rect(0,108,64,1);ink('arka');for(let x=-gnd;x<64;x+=6)rect(x,110,3,1);
   ink('esya');for(const c of coins){if((FR>>3)&1)rect(c.x+1,c.y,2,4);else frame(c.x,c.y,4,4)}
   ink('oyuncu');if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1)){spr2(skinS(BIRDS,S.bird,flap?1:0),BX,Math.round(y));if(!era().b16)px(BX+3,Math.round(y)+1,0)}
-  ink();if(!started)ctext(TOUCH?'DOKUN: UÇ':'BOŞLUK: UÇ',72);
+  ink();if(!started)ctext(TOUCH?'TAP: FLY':'SPACE: FLY',72);
   hud(score,hearts(lives))};
  o.scene=()=>{const ob=[];for(const p of pipes){ob.push({k:'pipe',x:p.x,y:7,h:p.gy-7,top:1});const b=p.gy+p.g;ob.push({k:'pipe',x:p.x,y:b,h:108-b})}
   ob.push({k:'gnd',x:0,y:108,off:gnd});for(const c of coins)ob.push({k:'coin',x:c.x,y:c.y});
   if(!(inv&&(inv>>1)&1)&&!(dead&&(dead>>2)&1))ob.push({k:'bird',x:BX,y,vy,s:skinS(BIRDS,S.bird,flap?1:0),r:2,cr:1,sh:1});
-  return{bg:'sky',cam:0,t,objs:ob,hud:()=>{ink();if(!started)ctext(TOUCH?'DOKUN: UÇ':'BOŞLUK: UÇ',72);hud(score,hearts(lives))}}};
+  return{bg:'sky',cam:0,t,objs:ob,hud:()=>{ink();if(!started)ctext(TOUCH?'TAP: FLY':'SPACE: FLY',72);hud(score,hearts(lives))}}};
  return o}
 
 /* Kule: drop the sliding block on the stack; overhang is cut. Perfect drops grow the block back. */
@@ -887,16 +887,13 @@ function kule(){const o={over:null},BH=4,BASE=104;let st=[{x:17,w:30}],cur=null,
   st.forEach((b,i)=>{const y=BASE-i*BH+C;if(y<6||y>112)return;rect(b.x,y,b.w,BH-1);if(i%2)for(let x=b.x+2;x<b.x+b.w-1;x+=4)px(x,y+1,0)});
   ink('arka');rect(0,BASE+BH-1+C,64,1);for(const c of chips)rect(c.x,c.y+C,c.w,BH-1);
   ink('oyuncu');if(cur){const y=BASE-st.length*BH+C;rect(cur.x,y,cur.w,BH-1)}
-  ink();if(flash&&combo>1)ctext(`TAM x${combo}`,12);
-  hud(`${score}`,hearts(lives));ink('arka');text(`${lvl()} KAT`,0,9)};
+  ink();if(flash&&combo>1)ctext(`PERFECT x${combo}`,12);
+  hud(`${score}`,hearts(lives));ink('arka');text(`${lvl()} FLOORS`,0,9)};
  o.bgs=()=>({cam,t});
  return o}
 
-/* Blok Yağmuru: falling block puzzle, 10 x 20 grid of 5px cells */
 
-/* Renk Kapısı (color era): pass through the gate segment that matches your ball's color */
 
-/* Balon Avı (color era): pop only balloons of the target color */
 
 /* Koşucu (16-bit era): auto-running side-scroller. Tap to jump, hold to jump higher, stomp enemies. */
 function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,t=0,score=0,coins=0,stomps=0,lives=3,inv=0,dead=0,solids=[],cs=[],en=[],genX=0,run=0;
@@ -937,15 +934,15 @@ function kosucu(){const o={over:null},PX=14,GY=96;let y=GY-7,vy=0,gr=true,cam=0,
  return o}
 
 const GAMES={
- yilan:{n:'Yılan',p:0,m:'swipe',d:'Kaydırarak yön ver. Yemleri ye, duvara ve kendine çarpma!',dk:'Ok tuşlarıyla yön ver. Yemleri ye, duvara ve kendine çarpma!',b32:'lawn',make:yilan},
- yaris:{n:'Yarış',p:0,m:'swipe',d:'Sola ya da sağa dokun, şerit değiştir. Arabalara çarpma!',dk:'Sol/sağ ok ile şerit değiştir. Arabalara çarpma!',make:yaris},
- top:{n:'Zıpzıp Top',p:0,m:'drag',d:'Top kendi zıplar. Parmağını sürükle, yön ver. Düşme, yükseğe çık!',dk:'Top kendi zıplar. Sol/sağ ok ile yön ver. Düşme, yükseğe çık!',h:['Parmağını sürükle, topu yönlendir','Sol/sağ ok: yön · Esc: durdur'],make:top},
- duvar:{n:'Duvar Kır',p:90,m:'drag',d:'Raketi sürükle, dokun: topu at. + kapsülü top çoğaltır. Çelik kırılmaz!',dk:'Sol/sağ ok: raket. Boşluk: topu at. + kapsülü top çoğaltır. Çelik kırılmaz!',b32:'night',make:duvar},
- uzay:{n:'Uzay Savaşı',p:120,m:'drag',d:'Gemi kendi ateş eder. Parmağını sürükle, yön ver. Vurulma!',dk:'Gemi kendi ateş eder. Sol/sağ ok ile kaç, vurulma!',h:['Parmağını sürükle, gemiyi yönlendir','Sol/sağ ok · Esc: durdur'],make:uzay},
-  kanat:{n:'Kanat',p:100,m:'press',d:'Dokun: kanat çırp. Borulara çarpma, altınları topla!',dk:'Boşluk: kanat çırp. Borulara çarpma, altınları topla!',h:['Dokun: kanat çırp','Boşluk: kanat çırp · Esc: durdur'],b32:'sky',make:kanat},
- kule:{n:'Kule',p:80,m:'press',d:'Kayan bloğu dokunarak bırak. Taşan kısım kesilir. Tam üstüne koy, blok büyüsün!',dk:'Boşluk: bloğu bırak. Taşan kısım kesilir. Tam üstüne koy, blok büyüsün!',h:['Dokun: bloğu bırak','Boşluk: bloğu bırak · Esc: durdur'],b32:'city',make:kule},
-  kosucu:{n:'Koşucu',p:200,m:'press',era:'b16',d:'Koşucu kendi koşar. Dokun: zıpla, basılı tut: daha yükseğe. Düşmanların üstüne bas, çukura düşme!',dk:'Boşluk: zıpla, basılı tut: daha yükseğe. Düşmanların üstüne bas!',h:['Dokun: zıpla · Basılı tut: yüksek zıpla','Boşluk: zıpla · Esc: durdur'],make:kosucu},
- catisma:{n:'Çatışma',p:160,m:'stick',d:'Sol yarı: sürükle, yürü. Sağ yarı: basılı tut, ateş. Nişan otomatik, kalpleri topla!',dk:'Ok tuşları: yürü. Boşluk: ateş. Nişan otomatik, kalpleri topla!',b32:'arena',make:catisma}
+ yilan:{n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
+ yaris:{n:'Racer',p:0,m:'swipe',d:'Tap left or right to change lanes. Avoid the cars!',dk:'Left/right arrows change lanes. Avoid the cars!',make:yaris},
+ top:{n:'Bounce',p:0,m:'drag',d:'The ball bounces by itself. Drag to steer. Do not fall, climb high!',dk:'The ball bounces by itself. Left/right to steer. Do not fall, climb high!',h:['Drag to steer the ball','Left/right: steer · Esc: pause'],make:top},
+ duvar:{n:'Brick Break',p:90,m:'drag',d:'Drag the paddle, tap to launch. The + capsule adds balls. Steel never breaks!',dk:'Left/right: paddle. Space: launch. The + capsule adds balls. Steel never breaks!',b32:'night',make:duvar},
+ uzay:{n:'Space War',p:120,m:'drag',d:'The ship fires by itself. Drag to steer. Do not get hit!',dk:'The ship fires by itself. Left/right to dodge. Do not get hit!',h:['Drag to steer the ship','Left/right · Esc: pause'],make:uzay},
+  kanat:{n:'Flap',p:100,m:'press',d:'Tap to flap. Avoid the pipes, grab the gold!',dk:'Space to flap. Avoid the pipes, grab the gold!',h:['Tap: flap','Space: flap · Esc: pause'],b32:'sky',make:kanat},
+ kule:{n:'Tower',p:80,m:'press',d:'Tap to drop the sliding block. The overhang is cut off. Land it perfectly and it grows!',dk:'Space drops the block. The overhang is cut off. Land it perfectly and it grows!',h:['Tap: drop the block','Space: drop · Esc: pause'],b32:'city',make:kule},
+  kosucu:{n:'Runner',p:200,m:'press',era:'b16',d:'The runner runs by itself. Tap to jump, hold to jump higher. Stomp enemies, avoid the pits!',dk:'Space: jump, hold to jump higher. Stomp the enemies!',h:['Tap: jump · Hold: high jump','Space: jump · Esc: pause'],make:kosucu},
+ catisma:{n:'Shootout',p:160,m:'stick',d:'Left half: drag to walk. Right half: hold to fire. Aim is automatic, grab the hearts!',dk:'Arrows: walk. Space: fire. Aim is automatic, grab the hearts!',b32:'arena',make:catisma}
 };
 
 /* ================= loop ================= */
@@ -974,7 +971,7 @@ S.un=S.un.filter(k=>GAMES[k]);for(let i=0;i<(S.rd||0);i++){const s=ROAD[i];if(s.
 if(S.rd==null){S.rd=0;while(S.rd<ROAD.length&&S.xp>=ROAD[S.rd].xp){const s=ROAD[S.rd];if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v);S.rd++}}
 if(DEV){S.un=Object.keys(GAMES);S.lcds=Object.keys(LCDS);for(const k of SKINSETS)S[k.own]=Object.keys(k.SET);S.tones=Object.keys(TONES);S.gold=Math.max(S.gold,99999);save()}
 resize();applySkin();applyVhs();go(Standby());requestAnimationFrame(loop);
-window.__t={dbg:{up4,P32,S16,TOPEN,KOSEN,CARR16,TREE,shipArt,blobArt,alienArt,ART32,BG32},cont:()=>scene.gm&&scene.gm.scene?contCheck(scene.gm.scene()):null,go,GameScene,startRun,S,GAMES,Badges,BadgeInfo,Eras,Final,Result,applySkin,setR:v=>R=v,get R(){return R},get scene(){return scene}};
+window.__t={scn:{MainMenu,GamePick,Journey,Shop,SkinGames,ScreenEras,EraScreens:()=>EraScreens(1),ShopTones,ScoresMenu,Scores,Records,Badges,Settings,Eras,Intro,Standby,EraShift:()=>EraShift(ERAS[2],()=>go(MainMenu())),Chest:()=>Chest(()=>go(MainMenu()))},dbg:{up4,P32,S16,TOPEN,KOSEN,CARR16,TREE,shipArt,blobArt,alienArt,ART32,BG32},cont:()=>scene.gm&&scene.gm.scene?contCheck(scene.gm.scene()):null,go,GameScene,startRun,S,GAMES,Badges,BadgeInfo,Eras,Final,Result,applySkin,setR:v=>R=v,get R(){return R},get scene(){return scene}};
 }
 </script>
 </body>

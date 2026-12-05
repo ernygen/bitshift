@@ -16,6 +16,7 @@ Her alt adım bitince işaretlenir.
 - **Oynanış:** 2D mantık korunur. Tek istisna HD çağı: **Koşucu, Yılan, Uzay ve Yarış gerçek 3D oynanışa geçer.**
 - **Yeni oyunlar:** 2.5D, Voksel, Low-poly ve HD çağlarının her biri kendine özgü bir yeni oyunla açılır.
 - **Oyunlar (9 + çağ oyunları):** Yılan, Yarış, Zıpzıp Top, Duvar Kır, Kule, Kanat, Uzay, Çatışma (LCD), Koşucu (16-bit). Refleks, Sayı Ezberi, Renk Kapısı, Balon Avı ve Blok çıkarıldı (kullanıcı kararı). 2.5D, Voksel, Low-poly ve HD birer yeni oyun getirecek.
+- **Dil:** sadece İngilizce (kullanıcı kararı). Yeni yazılar İngilizce eklenir. DEV modunda ekrandan taşan yazı konsola `OVF` olarak düşer; test: t33 (bütün menüler ve oyun tanıtımları).
 - **Tempo:** sıfırdan HD'ye yaklaşık 5 saat oyun süresi. XP eşikleri son aşamada ölçümle ayarlanır.
 - **3D çizici:** kütüphane yok, el yazımı küçük bir WebGL çizici (tek dosya, çevrimdışı çalışır).
 - **Mimari:** her oyun bir nesne listesi verir (`objs()` → `{x,y,w,h,role,kind,...}`). Her çağın çizicisi bu listeyi kendi tarzında çizer.
