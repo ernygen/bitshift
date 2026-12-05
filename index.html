@@ -72,9 +72,9 @@ const wrap=(s,n)=>{const out=[];let ln='';for(const w of s.split(' ')){if((ln+' 
 const hearts=n=>'♥'.repeat(Math.max(0,n)),HRT=['.#.#.','#####','#####','.###.','..#..'],HRT3=['#.#','###','.#.'],MAXL=3;
 
 /* ================= save ================= */
-/* TEST MODE: everything unlocked on a separate save. Set DEV=false before the final release:
+/* TEST MODE (open the page with ?dev): everything unlocked on a separate save;
    the real save under REAL_KEY is never touched while DEV is on. */
-const DEV=true;
+const DEV=/[?&]dev\b/.test(location.search);
 const REAL_KEY='surpriz-salonu-3310',KEY=DEV?REAL_KEY+'-test':REAL_KEY;
 const S={towers:['klasik'],tower:'klasik',gold:0,un:['yilan','yaris','top'],lcds:['yesil'],lc:'yesil',balls:['klasik'],ball:'klasik',cars:['klasik'],car:'klasik',hs:[],best:{},snakes:['klasik'],snake:'klasik',ships:['klasik'],ship:'klasik',birds:['klasik'],bird:'klasik',heroes:['klasik'],hero:'klasik',tones:['klasik'],tone:'klasik',name:'',n:4,mute:false,kt:true,lv:0,xp:0,era:'lcd',bd:[],esc:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY))||(DEV?JSON.parse(localStorage.getItem(REAL_KEY)):null);if(d)Object.assign(S,d);else{const o=JSON.parse(localStorage.getItem('surpriz-salonu-v1'));if(o&&o.gold)S.gold=o.gold}}catch(e){}
@@ -165,33 +165,33 @@ function playMel(k){const T=TONES[k]||tone(),ns=T.mel.split(' ');ns.forEach((n,i
 /* ================= eras ================= */
 const ERAS=[
  {id:'lcd',n:'Mono LCD',xp:0,ready:true},
-   {id:'renkli',n:'Color LCD',xp:3000,ready:true,scr:{
+   {id:'renkli',n:'Color LCD',xp:2000,ready:true,scr:{
   klasik:{n:'Classic',pal:{bg:'#e4ecd6',grid:'#33402f',1:'#26302a',2:'#1f5fbf',3:'#c8322d',4:'#d08a00',5:'#6b4f3a',6:'#e0561a',7:'#8a9a84'}},
   gece:{n:'Night mode',pal:{bg:'#141a22',grid:'#9fb0c8',1:'#d8e2ee',2:'#4fa3ff',3:'#ff5a5a',4:'#ffc93c',5:'#a08c74',6:'#ff8a3c',7:'#4a5868'}},
   retro:{n:'Sepia',pal:{bg:'#efe2c4',grid:'#4a3826',1:'#3b2a1a',2:'#2f6b5e',3:'#a8322a',4:'#c9851c',5:'#7a5a3a',6:'#d0602a',7:'#a8957a'}},
   seker:{n:'Candy',pal:{bg:'#fbeef5',grid:'#5a4060',1:'#4a3a52',2:'#5a7cff',3:'#ff5f96',4:'#e8a820',5:'#9a7ab0',6:'#ff8a4a',7:'#c8b4d0'}}}},
-  {id:'b16',n:'16-bit',xp:9000,ready:true,b16:true,scr:{
+  {id:'b16',n:'16-bit',xp:6000,ready:true,b16:true,scr:{
   konsol:{n:'Night sky',pal:{bg:'#141c44',bg2:'#3d5cb8',grid:'#ffffff',1:'#f2f4ff',2:'#42e0ff',3:'#ff4d6d',4:'#ffd23f',5:'#8a6a4a',6:'#ff9f1c',7:'#5468b0'}},
   gunbatimi:{n:'Sunset',pal:{bg:'#2b1b4a',bg2:'#ff8a5c',grid:'#ffffff',1:'#fff3e0',2:'#3ad1c5',3:'#a0144a',4:'#ffe066',5:'#ffc07a',6:'#ff3d6e',7:'#b0608a'}},
   orman:{n:'Forest',pal:{bg:'#0f3d2e',bg2:'#6fbe5f',grid:'#ffffff',1:'#f6ffe8',2:'#4ac8ff',3:'#d6304a',4:'#ffb627',5:'#6b4a2b',6:'#ff7a3c',7:'#2f7a4a'}},
   crt:{n:'CRT tube',crt:true,pal:{bg:'#0a0f0a',bg2:'#16261c',grid:'#ffffff',1:'#d8ffe0',2:'#5cf2ff',3:'#ff5c7a',4:'#ffe45c',5:'#9a8a7a',6:'#ffa04a',7:'#3a5a48'}}}},
-   {id:'b32',n:'32-bit',xp:20000,ready:true,b16:true,b32:true,scr:{
+   {id:'b32',n:'32-bit',xp:13000,ready:true,b16:true,b32:true,scr:{
   gunisigi:{n:'Daylight',pal:{bg:'#4fb4f0',bg2:'#d8f2ff',grid:'#ffffff',1:'#1a2440',2:'#ff6a3d',3:'#7b3fe4',4:'#ffcc1a',5:'#8a5a3a',6:'#ff2f6d',7:'#7fa8c8'}},
   neon:{n:'Neon night',pal:{bg:'#0d0221',bg2:'#3a0d5a',grid:'#ffffff',1:'#f5f0ff',2:'#00f0ff',3:'#ff2a8a',4:'#ffe600',5:'#6a3cd0',6:'#ff7a00',7:'#4a3a9a'}},
   okyanus:{n:'Ocean',pal:{bg:'#023047',bg2:'#3fb0d0',grid:'#ffffff',1:'#f1faee',2:'#ffb703',3:'#e63946',4:'#ffd166',5:'#9c6644',6:'#fb8500',7:'#2a7a9a'}}}},
-  {id:'d25',n:'2.5D',xp:30000,ready:true,b16:true,b32:true,d25:true,scr:{
+  {id:'d25',n:'2.5D',xp:20000,ready:true,b16:true,b32:true,d25:true,scr:{
   diorama:{n:'Diorama',pal:{bg:'#7ec8e3',bg2:'#f3e9d2',grid:'#ffffff',1:'#1d2333',2:'#ff6b3d',3:'#6b3fe4',4:'#ffcc1a',5:'#8a5a3a',6:'#ff2f6d',7:'#6fa86a'}},
   dusk:{n:'Dusk',pal:{bg:'#2a1f4a',bg2:'#e27d60',grid:'#ffffff',1:'#fff1e0',2:'#3ad1c5',3:'#ff4d6d',4:'#ffd23f',5:'#7a4a6a',6:'#ff9f1c',7:'#6a5a9a'}},
   toybox:{n:'Toy box',pal:{bg:'#ffd6e0',bg2:'#fff7d6',grid:'#ffffff',1:'#3a2a40',2:'#2f7bff',3:'#e63946',4:'#ffb703',5:'#9c6644',6:'#fb8500',7:'#8ecae6'}}}},
-  {id:'vox',n:'Voxel',xp:45000,ready:true,b16:true,b32:true,vox:true,tilt:30,scr:{
+  {id:'vox',n:'Voxel',xp:30000,ready:true,b16:true,b32:true,vox:true,tilt:30,scr:{
   blocky:{n:'Blocky',pal:{bg:'#8fd3ff',bg2:'#e8f6ff',grid:'#ffffff',1:'#1d2333',2:'#ff6b3d',3:'#7b3fe4',4:'#ffcc1a',5:'#9a6a42',6:'#ff2f6d',7:'#6fbf5a'}},
   mine:{n:'Mine',pal:{bg:'#1a1428',bg2:'#5a3a4a',grid:'#ffffff',1:'#fff1e0',2:'#3ad1c5',3:'#ff4d6d',4:'#ffd23f',5:'#7a5a4a',6:'#ff9f1c',7:'#4a5a7a'}},
   ice:{n:'Ice',pal:{bg:'#bfe9ff',bg2:'#f4fbff',grid:'#ffffff',1:'#16324a',2:'#2f7bff',3:'#e63946',4:'#ffb703',5:'#6c8aa0',6:'#fb8500',7:'#9ad0e8'}}}},
-  {id:'lp',n:'Low-poly',xp:65000,ready:true,b16:true,b32:true,vox:true,lp:true,tilt:38,ctop:30,svt:-18,scr:{
+  {id:'lp',n:'Low-poly',xp:43000,ready:true,b16:true,b32:true,vox:true,lp:true,tilt:38,ctop:30,svt:-18,scr:{
   pastel:{n:'Pastel',pal:{bg:'#ffd6a5',bg2:'#fdffb6',grid:'#ffffff',1:'#2b2d42',2:'#ef476f',3:'#7b2cbf',4:'#ffc145',5:'#8d6e63',6:'#f77f00',7:'#80c99a'}},
   dawn:{n:'Dawn',pal:{bg:'#355070',bg2:'#eaac8b',grid:'#ffffff',1:'#fff4e6',2:'#56cfe1',3:'#e56b6f',4:'#ffd166',5:'#6d597a',6:'#f4a261',7:'#6a8caf'}},
   mint:{n:'Mint',pal:{bg:'#a8e6cf',bg2:'#f1fff7',grid:'#ffffff',1:'#1b3a4b',2:'#ff8b94',3:'#5e60ce',4:'#ffc145',5:'#8a7968',6:'#ff6f59',7:'#7cc6a4'}}}},
-  {id:'hd',n:'Modern HD',xp:90000,ready:true,b16:true,b32:true,vox:true,lp:true,hd:true,tilt:42,ctop:32,svt:-20,scr:{
+  {id:'hd',n:'Modern HD',xp:60000,ready:true,b16:true,b32:true,vox:true,lp:true,hd:true,tilt:42,ctop:32,svt:-20,scr:{
   studio:{n:'Studio',pal:{bg:'#1e2a3a',bg2:'#8fb8de',grid:'#ffffff',1:'#f5f7fa',2:'#ff5a36',3:'#7a5cff',4:'#ffd23f',5:'#8b6b4a',6:'#ff2e63',7:'#4caf7a'}},
   sunny:{n:'Sunny',pal:{bg:'#4aa8ff',bg2:'#e6f4ff',grid:'#ffffff',1:'#14213d',2:'#fb5607',3:'#8338ec',4:'#ffbe0b',5:'#9c6644',6:'#ff006e',7:'#55a630'}},
   night:{n:'Night',pal:{bg:'#0b0c1a',bg2:'#2b2d5a',grid:'#ffffff',1:'#eeeeff',2:'#00e5ff',3:'#ff3d71',4:'#ffe14d',5:'#6c5b7b',6:'#ff8c42',7:'#3a4a7a'}}}}
@@ -746,14 +746,14 @@ function GameScene(id){const g=GAMES[id].make();let paused=false;return{game:tru
  drag(x,y){if(!paused&&g.drag){const[a,b]=dragMap(x,y,g,id);g.drag(a,b)}},
   draw(){if(isVox())voxFrame(g,id);else{if(is32()&&is25())begin25();if(is32()&&g.scene)drawScene32(g.scene());else if(is32()&&g.draw32)g.draw32();else{g.draw();if(is32())frame32(GAMES[id].b32,g.bgs?g.bgs():null)}end25()}if(paused){box(4,36,56,40);ctext('PAUSED',40);rect(8,50,48,9);ctext('RESUME',52,0);ctext('QUIT',64)}}}}
 
-function Result(id,v,st={}){const gold=Math.round(v/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
-  S.xp+=v;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
+function Result(id,v,st={}){const xp=Math.round(v*(GAMES[id].xpm||1)),gold=Math.round(xp/5),nb=v>0&&v>(S.best[id]||0);R.res.push({id,v,gold});S.gold+=gold;if(nb)S.best[id]=v;
+  S.xp+=xp;save();let t=0;checkBadges({id,v,st});const chest=pendingRoad().length>0;
  beep(nb?1300:800,.25,'triangle');
  if(R.j){S.js=(S.js||0)+1;S.jl=id;S.nx=null;save();checkBadges()}
  const cont=()=>{if(R.j){R=null;go(JourneyHub())}else{R.res=[];go(Intro())}};
  return{update(){t++;if(t>15&&(P.ok()||P.a())){if(pendingRoad().length)go(Chest(cont));else cont()}else if(t>15&&P.back()){if(pendingRoad().length)go(Chest(exitRun));else exitRun()}},
  tap(){if(t>15)tapKey('ok');return true},
- draw(){titleBar(GAMES[id].n);ctext('SCORE',20);ctext(v,30,1,3);ctext(`+${gold} ¤`,54);if(nb&&(t>>3)&1)ctext('RECORD!',66);ctext(`+${v} XP`,80);xpBar(88);if(chest&&(t>>3)&1)ctext('CHEST!',96);softkey(chest?'Chest':R.j?'Journey':'Again')}}}
+ draw(){titleBar(GAMES[id].n);ctext('SCORE',20);ctext(v,30,1,3);ctext(`+${gold} ¤`,54);if(nb&&(t>>3)&1)ctext('RECORD!',66);ctext(`+${xp} XP`,80);xpBar(88);if(chest&&(t>>3)&1)ctext('CHEST!',96);softkey(chest?'Chest':R.j?'Journey':'Again')}}}
 
 const ScoresMenu=(sel=0)=>List('Scores',()=>[{t:'Journey'},{t:'Game records'},{t:'Badges',r:`${S.bd.length}/${BADGES.length}`}],i=>go([JStats,Records,Badges][i]()),()=>go(MainMenu(4)),sel);
 const JStats=()=>List('Journey',()=>[{t:'Stops',r:String(S.js||0)},{t:'XP',r:kfmt(S.xp)},{t:'Era',r:'E'+(eraIdx(S.era)+1)},{t:'Chests',r:`${S.rd||0}/${ROAD.length}`},{t:'Next chest',r:nextRoad()?kfmt(nextRoad().xp):'-'},{t:'Games',r:`${S.un.filter(k=>GAMES[k]).length}/${Object.keys(GAMES).length}`}],()=>{},()=>go(ScoresMenu(0)),0,'')
@@ -785,12 +785,12 @@ const ShopTones=(sel=Math.max(0,Object.keys(TONES).indexOf(S.tone)))=>List(()=>`
 
 /* ================= journey (Evoland-style): play -> XP -> chests along a fixed road ================= */
 const ROAD=[
- {xp:150,k:'g',v:'duvar'},{xp:400,k:'g',v:'kule'},{xp:700,k:'a',v:100},{xp:1000,k:'g',v:'kanat'},
- {xp:1400,k:'g',v:'uzay'},{xp:1900,k:'a',v:150},{xp:2450,k:'g',v:'catisma'},
- {xp:3000,k:'e',v:'renkli'},{xp:3800,k:'a',v:200},{xp:4800,k:'a',v:250},{xp:6000,k:'a',v:300},{xp:7400,k:'a',v:350},
- {xp:9000,k:'e',v:'b16'},{xp:10500,k:'g',v:'kosucu'},{xp:12500,k:'a',v:400},{xp:15000,k:'a',v:500},
- {xp:20000,k:'e',v:'b32'},{xp:24000,k:'a',v:500},{xp:30000,k:'e',v:'d25'},{xp:32500,k:'g',v:'hopper'},{xp:37000,k:'a',v:600},
- {xp:45000,k:'e',v:'vox'},{xp:48000,k:'g',v:'bomba'},{xp:55000,k:'a',v:800},{xp:65000,k:'e',v:'lp'},{xp:68000,k:'g',v:'slalom'},{xp:76000,k:'a',v:1000},{xp:90000,k:'e',v:'hd'},{xp:94000,k:'g',v:'puck'},{xp:105000,k:'a',v:2000}];
+ {xp:100,k:'g',v:'duvar'},{xp:250,k:'g',v:'kule'},{xp:450,k:'a',v:100},{xp:650,k:'g',v:'kanat'},
+ {xp:950,k:'g',v:'uzay'},{xp:1250,k:'a',v:150},{xp:1650,k:'g',v:'catisma'},
+ {xp:2000,k:'e',v:'renkli'},{xp:2550,k:'a',v:200},{xp:3200,k:'a',v:250},{xp:4000,k:'a',v:300},{xp:4950,k:'a',v:350},
+ {xp:6000,k:'e',v:'b16'},{xp:7000,k:'g',v:'kosucu'},{xp:8350,k:'a',v:400},{xp:10000,k:'a',v:500},
+ {xp:13000,k:'e',v:'b32'},{xp:16000,k:'a',v:500},{xp:20000,k:'e',v:'d25'},{xp:21650,k:'g',v:'hopper'},{xp:24650,k:'a',v:600},
+ {xp:30000,k:'e',v:'vox'},{xp:32000,k:'g',v:'bomba'},{xp:36650,k:'a',v:800},{xp:43000,k:'e',v:'lp'},{xp:45350,k:'g',v:'slalom'},{xp:50650,k:'a',v:1000},{xp:60000,k:'e',v:'hd'},{xp:62650,k:'g',v:'puck'},{xp:70000,k:'a',v:2000}];
 const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} gold`:ERAS.find(e=>e.id===s.v).n;
 const roadKind=s=>s.k==='g'?'NEW GAME':s.k==='a'?'GOLD':'NEW ERA';
 const pendingRoad=()=>ROAD.slice(S.rd||0).filter(s=>S.xp>=s.xp);
@@ -1395,19 +1395,19 @@ function dragMap(lx,ly,g,id){if(!isVox())return[lx,ly];
  if(VX.d3){const M=VX.d3,fc=g.focus?g.focus():{x:32,y:90};let best=lx,bd=1e9;for(let x=-8;x<=72;x+=.5){const cx=M[0]*x+M[4]*fc.y+M[12],cw=M[3]*x+M[7]*fc.y+M[15],d=Math.abs((cx/cw+1)*32-lx);if(d<bd){bd=d;best=x}}return[best,ly]}
  const[f,D,cy,s,c]=vxCam(GAMES[id].sv),Y=(ly-cy)*D/(f*c+(ly-cy)*s),w=D-Y*s;return[32+(lx-32)*w/f,Y+56]}
 const GAMES={
- yilan:{d3:'flat',n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
+ yilan:{xpm:2,d3:'flat',n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
  yaris:{d3:'flat',n:'Racer',p:0,m:'swipe',d:'Tap left or right to change lanes. Avoid the cars!',dk:'Left/right arrows change lanes. Avoid the cars!',make:yaris},
- top:{n:'Bounce',sv:1,p:0,m:'drag',d:'The ball bounces by itself. Drag to steer. Do not fall, climb high!',dk:'The ball bounces by itself. Left/right to steer. Do not fall, climb high!',h:['Drag to steer the ball','Left/right: steer · Esc: pause'],make:top},
+ top:{xpm:0.8,n:'Bounce',sv:1,p:0,m:'drag',d:'The ball bounces by itself. Drag to steer. Do not fall, climb high!',dk:'The ball bounces by itself. Left/right to steer. Do not fall, climb high!',h:['Drag to steer the ball','Left/right: steer · Esc: pause'],make:top},
  duvar:{n:'Brick Break',p:90,m:'drag',d:'Drag the paddle, tap to launch. + capsule: more balls. = capsule: safety net. Steel never breaks!',dk:'Left/right: paddle. Space: launch. + capsule: more balls. = capsule: safety net.',b32:'night',make:duvar},
  uzay:{d3:'flat',n:'Space War',p:120,m:'drag',d:'The ship fires by itself. Drag to steer. Do not get hit!',dk:'The ship fires by itself. Left/right to dodge. Do not get hit!',h:['Drag to steer the ship','Left/right · Esc: pause'],make:uzay},
-  kanat:{n:'Flap',sv:1,p:100,m:'press',d:'Tap to flap. Avoid the pipes, grab the gold!',dk:'Space to flap. Avoid the pipes, grab the gold!',h:['Tap: flap','Space: flap · Esc: pause'],b32:'sky',make:kanat},
- kule:{n:'Tower',sv:1,p:80,m:'press',d:'Tap to drop the sliding block. The overhang is cut off. Land it perfectly and it grows!',dk:'Space drops the block. The overhang is cut off. Land it perfectly and it grows!',h:['Tap: drop the block','Space: drop · Esc: pause'],b32:'city',make:kule},
+  kanat:{xpm:2.5,n:'Flap',sv:1,p:100,m:'press',d:'Tap to flap. Avoid the pipes, grab the gold!',dk:'Space to flap. Avoid the pipes, grab the gold!',h:['Tap: flap','Space: flap · Esc: pause'],b32:'sky',make:kanat},
+ kule:{xpm:1.5,n:'Tower',sv:1,p:80,m:'press',d:'Tap to drop the sliding block. The overhang is cut off. Land it perfectly and it grows!',dk:'Space drops the block. The overhang is cut off. Land it perfectly and it grows!',h:['Tap: drop the block','Space: drop · Esc: pause'],b32:'city',make:kule},
   kosucu:{n:'Runner',sv:1,d3:'side',p:200,m:'press',era:'b16',d:'The runner runs by itself. Tap to jump, hold to jump higher. Stomp enemies, avoid the pits!',dk:'Space: jump, hold to jump higher. Stomp the enemies!',h:['Tap: jump · Hold: high jump','Space: jump · Esc: pause'],make:kosucu},
  puck:{n:'Puck Duel',p:0,m:'drag',era:'hd',d:'Drag your paddle. Score in the top goal, guard the bottom one!',dk:'Arrows move your paddle. Score in the top goal, guard the bottom one!',h:['Drag: paddle','Arrows: paddle · Esc: pause'],b32:'rink',make:puck},
  slalom:{n:'Slalom',p:0,m:'drag',era:'lp',d:'Drag to steer. Ski between the flags for bonus points, dodge the pines!',dk:'Arrows steer. Ski between the flags for bonus points, dodge the pines!',h:['Drag: steer','Arrows: steer · Esc: pause'],b32:'snow',make:slalom},
- bomba:{n:'Crate Blast',p:0,m:'swipe',era:'vox',d:'Swipe to walk, tap to drop a bomb. Blast every bug to clear the level!',dk:'Arrows walk, Space drops a bomb. Blast every bug to clear the level!',h:['Swipe: walk · Tap: bomb','Arrows: walk · Space: bomb'],b32:'blast',make:bomba},
- hopper:{n:'Hopper',p:0,m:'swipe',era:'d25',d:'Swipe up to hop, left or right to dodge. Ride the logs, avoid the cars!',dk:'Arrow keys hop. Ride the logs, avoid the cars!',h:['Swipe: hop · Tap: hop forward','Arrows: hop · Esc: pause'],b32:'lawn',make:hopper},
- catisma:{n:'Shootout',p:160,m:'stick',d:'Left half: drag to walk. Right half: hold to fire. Aim is automatic, grab the hearts!',dk:'Arrows: walk. Space: fire. Aim is automatic, grab the hearts!',b32:'arena',make:catisma}
+ bomba:{xpm:0.35,n:'Crate Blast',p:0,m:'swipe',era:'vox',d:'Swipe to walk, tap to drop a bomb. Blast every bug to clear the level!',dk:'Arrows walk, Space drops a bomb. Blast every bug to clear the level!',h:['Swipe: walk · Tap: bomb','Arrows: walk · Space: bomb'],b32:'blast',make:bomba},
+ hopper:{xpm:10,n:'Hopper',p:0,m:'swipe',era:'d25',d:'Swipe up to hop, left or right to dodge. Ride the logs, avoid the cars!',dk:'Arrow keys hop. Ride the logs, avoid the cars!',h:['Swipe: hop · Tap: hop forward','Arrows: hop · Esc: pause'],b32:'lawn',make:hopper},
+ catisma:{xpm:1.2,n:'Shootout',p:160,m:'stick',d:'Left half: drag to walk. Right half: hold to fire. Aim is automatic, grab the hearts!',dk:'Arrows: walk. Space: fire. Aim is automatic, grab the hearts!',b32:'arena',make:catisma}
 };
 
 /* ================= loop ================= */

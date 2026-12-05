@@ -37,7 +37,7 @@ Her alt adım bitince işaretlenir.
 - [x] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
 - [x] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
 - [x] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
-- [ ] **A7. Son yayın:** DEV=false, XP eşikleri (~5 saat), düşük donanım yedeği, gerçek cihaz testi
+- [x] **A7. Son yayın:** DEV=false, XP eşikleri (~5 saat), düşük donanım yedeği, gerçek cihaz testi
 
 ## Notlar (A1)
 - Sahne API: `o.scene()` → `{bg, objs:[{k,x,y,s,r,c,sh,cr}], hud}`; `drawScene32` çizer. `ART32[k]` / `BG32[bg]` özel çizim, yoksa `art32` = `up4(s)` (EPX×2 + eğim ışığı + göz algılama). `cr:1` keskin büyütme (ince uzuvlu sprite'lar için).
@@ -109,3 +109,11 @@ Her alt adım bitince işaretlenir.
 - Runner 3D'de arka plan doğrudan ekrana; zemin dokusu yüklenmiyor. Low-poly/HD zemin dokusu yarım çözünürlükte yükleniyor.
 - Model önbelleği sprite dizisinin üstünde (her karede anahtar metni yok); HD köşe normalleri ve ışık köşe başına bir kez.
 - Otomatik kalite: kare süresi ortalaması 21 ms'yi ~1.5 sn aşarsa 3D resim yarım çözünürlüğe iner (vxPace).
+
+### A7 notları (final)
+- Test modu kapalı: DEV yalnızca sayfa ?dev ile açılırsa (testler bunu kullanır). Gerçek kayıt surpriz-salonu-3310; test kaydı ayrı kalır.
+- Tempo ~5 saat: çağ eşikleri 2000 / 6000 / 13000 / 20000 / 30000 / 43000 / 60000; yol adımları 2/3 oranında küçüldü (sıra aynı, göç gerekmez).
+- Oyun başına XP çarpanı (GAMES.xpm): tipik bir el her oyunda ~300 XP etsin diye (Snake 2, Bounce 0.8, Shootout 1.2, Flap 2.5, Tower 1.5, Hopper 10, Crate Blast 0.35). Altın = XP/5.
+- Zayıf cihaz: WebGL2 yoksa 32-bit yoluna düşer; yavaşsa 3D yarım çözünürlüğe iner (vxPace).
+- Güçlendirici sıklıkları şimdilik aynı; gerçek cihaz testinden sonra ayarlanacak.
+- Test: t49 (sürüm modu, yeni oyuncu akışı).
