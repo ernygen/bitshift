@@ -35,7 +35,7 @@ Her alt adım bitince işaretlenir.
   - Turlar tablosu yerine yolculuk ilerlemesi gelir; tur rozetleri (Tourist, Marathoner, Regular) hikaye rozetlerine dönüşür.
   - Pick a game serbest oyun olarak kalır.
 - [x] **A4. Voksel çağı:** WebGL çekirdeği, sprite→voksel dönüştürücü, yeni oyun
-- [ ] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
+- [x] **A5. Low-poly 3D:** PS1 havası, takip eden kamera, yeni oyun
 - [ ] **A6. HD 3D:** yumuşak gölgeleme ve gölgeler; Koşucu, Yılan, Uzay, Yarış gerçek 3D; yeni oyun
 - [ ] **A7. Son yayın:** DEV=false, XP eşikleri (~5 saat), düşük donanım yedeği, gerçek cihaz testi
 
@@ -85,3 +85,13 @@ Her alt adım bitince işaretlenir.
 ### Ek: Tower "Apartment" skin'i
 - Mağaza > Skins > Tower: Blocks (bedava) / Apartment (150 altın). S.towers / S.tower.
 - Apartment'ta kat vinçten iple sarkar, dokununca yukarıdan düşer, inince kesme hesaplanır. Katlar pencereli (renkli çağlarda ışıklı), zemin katta kapı, çatı çizgisi. Test: t41, t42.
+
+### A5 notları
+- Pick a game: oyunlar çağa, aynı çağda yolculukta açılma sırasına göre sıralı (gameXp).
+- Low-poly (era lp, tilt 38°, ctop 30, yan oyunlarda -18°): aynı sprite → yükseklik alanı mesh'i (lpField). Hücreler ortaya doğru yükselir, köşe yükseklikleri paylaşılır (eğimler), siluetin dış köşeleri çapraz kesilir, yüz başına sabit gölgeleme (ışık JS'de pişirilir). Modeller önbellekli (lpModel), parça katmanı / LCD karesi her kare yeniden örülür.
+- Zemin: 32-bit arka plan tam çözünürlükte (LINEAR) + üçgen faset gölgelemesi; gölgeler yüksek çözünürlüklü zemine çizilir.
+- Hub'da Bit low-poly model olarak döner (lpSolo).
+- Ekranlar: Pastel, Dawn, Mint.
+- Yeni oyun Slalom (era lp, m:'drag'): Bit kayakla iner, bayrak kapılarından geç (kombo bonusu), çamlardan kaç; kalp güçlendiricisi. Kapı kaçırmak hızı düşürür. Rozetler: Smooth Operator (çağ), Gatekeeper (30 kapı).
+- Yol: 65000 lp, 68000 Slalom, 76000 1000 altın. Göç S.rv=4.
+- Performans: çizim ~3 ms/kare (headless). Ağır sahnelerde GPU yükü daha fazla; A7'de düşük cihaz ayarı düşünülecek.
