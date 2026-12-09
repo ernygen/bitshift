@@ -158,3 +158,4 @@ Karar taslağı: sıfırdan yazılmaz. Önce çerçeve (W1a), sonra gerçek geni
 - 3 rakip yarış çizgisini izler, virajda yavaşlar, çarpışınca şerit değiştirir. Zorluk: skill [.95,.99,1.03] + yarış başına .025 (en fazla .12).
 - Yarış sonu: 1-3. olursan sonraki pist, sonuncuysan can gider. Rozet: Podium (3 galibiyet). Testler: t51 (çağ görüntüleri), t52 (bot hızı), t54 (rakip temposu), t55 (dokunmatik), t56 (göç).
 - **Eski hata düzeltildi:** `if(S.rv!==2)` her açılışta çalışıp yol ilerlemesini (rd) sıfırlıyordu (v3'ten beri). Artık `if(!S.rv||S.rv<2)`.
+- **Test artifact:** "BitShift (Test)", slug 37be175a-0548-4b77-880f-157503a9264e. Aynı index.html, sadece `const DEV=true;` ve başlık "(Test)". Her sürümde ana artifact ile birlikte güncellenir.
