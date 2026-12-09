@@ -150,3 +150,11 @@ Karar taslağı: sıfırdan yazılmaz. Önce çerçeve (W1a), sonra gerçek geni
 - **Patlama animasyonu:** 4–5 karelik sprite, bütün çağlarda büyür. Crate Blast bombaları, Space War vuruşları, Shootout.
 - **Dönen piksel gezegen:** Space War arka planı, kodla üretilir. LCD'de tek renk daire, HD'de gölgeli küre.
 - İlham kaynakları: itch.io "Super Pixel Effects Gigapack", "PVFX Foundry", "Pixel Planet Generator". Lisansları doğrulanmadı, dosyalarına ihtiyaç yok.
+
+## Circuit (2026-12-09, kullanıcı isteği: ekran görüntüsündeki gibi pist yarışı)
+- 32-bit çağında açılır (yol adımı 15000 XP, `{k:'g',v:'pist'}`). Yol v5 göçü: `rd` yeni adımı geçmişse ona geri çekilir.
+- 3 pist (Catmull-Rom kapalı eğri, PIST_N=260 örnek, yarı genişlik 4.6): klasik oval+çıkıntı, U dönüşlü, 8 şekli. Maske: 0 çim (hız .5), 1 yol (1.12), 2 kerb (1).
+- Kontrol: yeni `sides` modu (sol/sağ yarıya basılı tut). Klavyede ok tuşları. Araç kendi gaz verir; direksiyon hafif hız kaybettirir.
+- 3 rakip yarış çizgisini izler, virajda yavaşlar, çarpışınca şerit değiştirir. Zorluk: skill [.95,.99,1.03] + yarış başına .025 (en fazla .12).
+- Yarış sonu: 1-3. olursan sonraki pist, sonuncuysan can gider. Rozet: Podium (3 galibiyet). Testler: t51 (çağ görüntüleri), t52 (bot hızı), t54 (rakip temposu), t55 (dokunmatik), t56 (göç).
+- **Eski hata düzeltildi:** `if(S.rv!==2)` her açılışta çalışıp yol ilerlemesini (rd) sıfırlıyordu (v3'ten beri). Artık `if(!S.rv||S.rv<2)`.

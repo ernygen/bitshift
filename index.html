@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>BitShift</title>
-<meta name="description" content="A pocket arcade that starts on a green phone LCD and evolves through 8 graphics eras to HD 3D. 13 one-thumb mini-games.">
+<meta name="description" content="A pocket arcade that starts on a green phone LCD and evolves through 8 graphics eras to HD 3D. 14 one-thumb mini-games.">
 <meta name="theme-color" content="#43523d">
 <meta property="og:title" content="BitShift: from LCD to HD">
-<meta property="og:description" content="13 one-thumb mini-games that evolve through 8 graphics eras while you play.">
+<meta property="og:description" content="14 one-thumb mini-games that evolve through 8 graphics eras while you play.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ernygen.github.io/bitshift/docs/media/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -673,6 +673,7 @@ stage.addEventListener('pointerdown',e=>{e.preventDefault();unlockAudio();try{st
  const m=mode(),left=e.clientX<innerWidth/2,p={x0:e.clientX,y0:e.clientY,t:performance.now(),kind:'tap',moved:false};
  if(m==='stick'&&left){if([...ptrs.values()].some(q=>q.kind==='stick'))p.kind='none';else{p.kind='stick';stk.style.left=e.clientX+'px';stk.style.top=e.clientY+'px';stk.firstChild.style.transform='';stk.classList.add('on')}}
  else if(m==='stick'||m==='press'){p.kind='fire';down('5')}
+ else if(m==='sides'){p.kind='side';p.key=left?'left':'right';down(p.key)}
   else if(m==='point'){p.kind='none';onTap(e.clientX,e.clientY)}
  else if(m==='drag'){p.kind='drag';if(scene.drag){const q=lcdXY(e.clientX,e.clientY);scene.drag(q.x,q.y)}}
  ptrs.set(e.pointerId,p)});
@@ -683,6 +684,7 @@ stage.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)ret
 function endPtr(e){const p=ptrs.get(e.pointerId);if(!p)return;ptrs.delete(e.pointerId);
  if(p.kind==='stick'){for(const k of['left','right','up','down'])setHeld(k,false);stk.classList.remove('on')}
  else if(p.kind==='fire'){if(![...ptrs.values()].some(q=>q.kind==='fire'))up('5')}
+ else if(p.kind==='side'){if(![...ptrs.values()].some(q=>q.kind==='side'&&q.key===p.key))up(p.key)}
  else if(p.kind==='drag'){if(!p.moved&&performance.now()-p.t<350)tapKey('5')}
  else if(p.kind==='tap'&&!p.moved&&e.type==='pointerup'&&performance.now()-p.t<500)onTap(e.clientX,e.clientY)}
 for(const ev of['pointerup','pointercancel'])stage.addEventListener(ev,endPtr);
@@ -701,6 +703,7 @@ const HINTS={
  stick:['Left half: drag to move · Right half: tap or hold','Arrows: move · Space: jump/fire · Esc: pause'],
  drag:['Drag · Tap: launch ball','Left/right · Space: launch · Esc: pause'],
   press:['Tap the screen','Space · Esc: pause'],
+ sides:['Hold the left or right side','Left/right · Esc: pause'],
  point:['Tap the target','Arrows · Space · Esc: pause']};
 let lastMode='';
 const APP=location.protocol==='file:';
@@ -796,7 +799,7 @@ const ROAD=[
  {xp:950,k:'g',v:'uzay'},{xp:1250,k:'a',v:150},{xp:1650,k:'g',v:'catisma'},
  {xp:2000,k:'e',v:'renkli'},{xp:2550,k:'a',v:200},{xp:3200,k:'a',v:250},{xp:4000,k:'a',v:300},{xp:4950,k:'a',v:350},
  {xp:6000,k:'e',v:'b16'},{xp:7000,k:'g',v:'kosucu'},{xp:8350,k:'a',v:400},{xp:10000,k:'a',v:500},
- {xp:13000,k:'e',v:'b32'},{xp:16000,k:'a',v:500},{xp:20000,k:'e',v:'d25'},{xp:21650,k:'g',v:'hopper'},{xp:24650,k:'a',v:600},
+ {xp:13000,k:'e',v:'b32'},{xp:15000,k:'g',v:'pist'},{xp:16000,k:'a',v:500},{xp:20000,k:'e',v:'d25'},{xp:21650,k:'g',v:'hopper'},{xp:24650,k:'a',v:600},
  {xp:30000,k:'e',v:'vox'},{xp:32000,k:'g',v:'bomba'},{xp:36650,k:'a',v:800},{xp:43000,k:'e',v:'lp'},{xp:45350,k:'g',v:'slalom'},{xp:50650,k:'a',v:1000},{xp:60000,k:'e',v:'hd'},{xp:62650,k:'g',v:'puck'},{xp:70000,k:'a',v:2000}];
 const roadName=s=>s.k==='g'?GAMES[s.v].n:s.k==='a'?`${s.v} gold`:ERAS.find(e=>e.id===s.v).n;
 const roadKind=s=>s.k==='g'?'NEW GAME':s.k==='a'?'GOLD':'NEW ERA';
@@ -893,6 +896,7 @@ const BADGES=[
  {k:'caghd',n:'Future Proof',d:'Unlock the Modern HD era.',g:1500,c:()=>S.xp>=ERAS[7].xp},
  {k:'puck',n:'Hat Trick',d:'Puck Duel: score 10 goals.',g:300,c:x=>x.id==='puck'&&x.st.goals>=10},
  {k:'caglp',n:'Smooth Operator',d:'Unlock the Low-poly era.',g:1000,c:()=>S.xp>=ERAS[6].xp},
+ {k:'pist',n:'Podium',d:'Circuit: win 3 races.',g:200,c:x=>x.id==='pist'&&x.st.wins>=3},
  {k:'slalom',n:'Gatekeeper',d:'Slalom: pass 30 gates.',g:250,c:x=>x.id==='slalom'&&x.st.gates>=30},
  {k:'cagvox',n:'Blockhead',d:'Unlock the Voxel era.',g:800,c:()=>S.xp>=ERAS[5].xp},
  {k:'bomba',n:'Demolition',d:'Crate Blast: reach level 5.',g:200,c:x=>x.id==='bomba'&&x.st.lv>=5},
@@ -1401,6 +1405,99 @@ BG32.rink=(sc,E)=>{const ice=mix2('#eef6ff',E[7],.08);hx.fillStyle=ice;hx.fillRe
 function dragMap(lx,ly,g,id){if(!isVox())return[lx,ly];
  if(VX.d3){const M=VX.d3,fc=g.focus?g.focus():{x:32,y:90};let best=lx,bd=1e9;for(let x=-8;x<=72;x+=.5){const cx=M[0]*x+M[4]*fc.y+M[12],cw=M[3]*x+M[7]*fc.y+M[15],d=Math.abs((cx/cw+1)*32-lx);if(d<bd){bd=d;best=x}}return[best,ly]}
  const[f,D,cy,s,c]=vxCam(GAMES[id].sv),Y=(ly-cy)*D/(f*c+(ly-cy)*s),w=D-Y*s;return[32+(lx-32)*w/f,Y+56]}
+/* Circuit (32-bit era): top-down race, 3 laps against 3 rival cars. Hold the left or right half of the screen to steer.
+   Finish on the podium to go on to the next track; finishing last costs a heart. */
+const PIST_T=[
+ [[14,22],[34,19],[47,21],[52,32],[49,46],[57,57],[56,70],[47,78],[49,92],[40,104],[20,104],[11,92],[9,64],[10,38]],
+ [[8,24],[16,15],[24,23],[25,56],[32,63],[39,56],[40,23],[48,15],[56,24],[57,64],[54,100],[32,107],[10,100],[7,64]],
+ [[32,16],[52,24],[54,46],[40,56],[54,68],[52,98],[32,106],[12,98],[10,68],[24,56],[10,46],[12,24]]];
+const PIST_HW=4.6,PIST_N=260,PIST_LAPS=3;
+/* closed Catmull-Rom spline, resampled by arc length; tangent, curvature and a pixel mask (0 grass, 1 road, 2 kerb) */
+function pistTrack(ctrl){const raw=[],n=ctrl.length;
+ for(let i=0;i<n;i++){const p0=ctrl[(i-1+n)%n],p1=ctrl[i],p2=ctrl[(i+1)%n],p3=ctrl[(i+2)%n];
+  for(let k=0;k<24;k++){const t=k/24,t2=t*t,t3=t2*t;raw.push([0,1].map(d=>.5*(2*p1[d]+(-p0[d]+p2[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t2+(-p0[d]+3*p1[d]-3*p2[d]+p3[d])*t3)))}}
+ const L=[0];for(let i=1;i<=raw.length;i++)L.push(L[i-1]+Math.hypot(raw[i%raw.length][0]-raw[i-1][0],raw[i%raw.length][1]-raw[i-1][1]));
+ const tot=L[raw.length],pts=[];let j=0;
+ for(let i=0;i<PIST_N;i++){const d=tot*i/PIST_N;while(L[j+1]<d)j++;const f=(d-L[j])/(L[j+1]-L[j]||1),a=raw[j],b=raw[(j+1)%raw.length];pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}
+ const tan=pts.map((p,i)=>{const q=pts[(i+1)%PIST_N],o=pts[(i-1+PIST_N)%PIST_N],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]});
+ const curv=tan.map((t,i)=>{const u=tan[(i+4)%PIST_N];return Math.abs(Math.atan2(t[0]*u[1]-t[1]*u[0],t[0]*u[0]+t[1]*u[1]))});
+ const mask=new Uint8Array(W*H),dist=new Float32Array(W*H);
+ for(let y=9;y<H;y++)for(let x=0;x<W;x++){let m=1e9;for(const p of pts){const d=(p[0]-x-.5)**2+(p[1]-y-.5)**2;if(d<m)m=d}m=Math.sqrt(m);dist[y*W+x]=m;mask[y*W+x]=m<PIST_HW-.9?1:m<PIST_HW+.4?2:0}
+ return{pts,tan,curv,mask,dist,seg:tot/PIST_N,ctrl}}
+const PIST_CACHE=[];const pistGet=i=>PIST_CACHE[i]||(PIST_CACHE[i]=pistTrack(PIST_T[i]));
+/* car sprite pointing up, rotated into 16 headings (same arrays every frame, so 3D eras can cache their models) */
+const CAR0=['..#..','.###.','y.#.y','y###y','.###.','y###y','.###.'];
+function rotSpr(s,a){const h=s.length,w=s[0].length,S=9,c=(S-1)/2,cx=(w-1)/2,cy=(h-1)/2,ca=Math.cos(a),sa=Math.sin(a),out=[];
+ for(let y=0;y<S;y++){let row='';for(let x=0;x<S;x++){const dx=x-c,dy=y-c,u=Math.round(dx*ca+dy*sa+cx),v=Math.round(-dx*sa+dy*ca+cy);row+=u>=0&&v>=0&&u<w&&v<h?s[v][u]:'.'}out.push(row)}return out}
+const CARS16=Array.from({length:16},(_,i)=>rotSpr(CAR0,i*Math.PI/8));
+const carDir=a=>CARS16[((Math.round(a/(Math.PI/8))%16)+16)%16];
+function pist(){const o={over:null},RIV=['#3a6ad0','#e8b020','#2f9a50'];
+ let race=0,T,score=0,lives=1,dead=0,t=0,cd=0,fin=0,msg='',msgT=0,car,ais,hart,wins=0,pos=4;
+ const posAt=s=>{const i=((Math.floor(s)%PIST_N)+PIST_N)%PIST_N,f=s-Math.floor(s),a=T.pts[i],b=T.pts[(i+1)%PIST_N];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+ const near=(x,y,g)=>{let bi=g,bd=1e9;for(let k=-14;k<=14;k++){const i=((g+k)%PIST_N+PIST_N)%PIST_N,p=T.pts[i],d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;bi=i}}return bi};
+ function start(){T=pistGet(race%PIST_T.length);const sk=Math.min(.12,race*.025);
+  ais=[0,1,2].map(k=>({s:PIST_N-6-k*9,l:k%2?-2.6:2.6,tl:k%2?-2.6:2.6,sp:0,skill:[.95,.99,1.03][k]+sk,c:RIV[k],lap:0,done:0}));
+  const s0=PIST_N-6-27,[x,y]=posAt(s0),tn=T.tan[s0];car={x:x-tn[1]*2.2,y:y+tn[0]*2.2,a:Math.atan2(tn[0],-tn[1]),v:0,g:s0,lap:-1,half:false,time:0,hit:0};
+  hart=null;if(race>0&&lives<MAXL&&Math.random()<.6){const s=r(PIST_N);hart={s,l:(Math.random()-.5)*4}}
+  cd=100;fin=0;msg=`RACE ${race+1}`;msgT=60}
+ start();
+ o.st=()=>({wins,race});
+ /* progress on the rivals' scale: the start line is at PIST_N, each lap adds PIST_N */
+ const prog=()=>(car.lap+1)*PIST_N+car.g;
+ o.update=()=>{t++;if(msgT)msgT--;if(dead){if(++dead>45)o.over=score;return}
+  if(cd){cd--;if(cd%30===0&&cd>0)beep(cd===30?660:440,.08,'square');if(cd===0){beep(990,.2,'square');msg='GO!';msgT=25}return}
+  if(fin){if(++fin>75){if(pos===4){if(lives>1){lives--}else{dead=1;return}}race++;start()}return}
+  /* player: auto throttle, hold a side to steer; steering scrubs a little speed so tight corners are possible */
+  const L=In.l(),R=In.r(),turn=(R?1:0)-(L?1:0);const tile=T.mask[(Math.max(9,Math.min(H-1,car.y|0)))*W+Math.max(0,Math.min(W-1,car.x|0))];
+  const vmax=tile===0?.5:tile===2?1:1.12;car.v+=(vmax-car.v)*(car.v>vmax?.12:.04);if(turn)car.v*=.995;
+  car.a+=turn*(.075+.04*Math.min(1,car.v));car.x+=Math.sin(car.a)*car.v;car.y-=Math.cos(car.a)*car.v;car.time++;
+  const ng=near(car.x,car.y,car.g),p=T.pts[ng],dd=Math.hypot(car.x-p[0],car.y-p[1]);
+  if(dd>PIST_HW+3.5){const k=(dd-PIST_HW-3.5)/dd;car.x-=(car.x-p[0])*k;car.y-=(car.y-p[1])*k;car.v*=.85}
+  car.x=Math.max(1,Math.min(63,car.x));car.y=Math.max(10,Math.min(111,car.y));
+  /* lap counting: finish line at index 0, a half-way flag stops shortcuts */
+  if(ng>PIST_N*.4&&ng<PIST_N*.6)car.half=true;
+  if(car.g>PIST_N*.8&&ng<PIST_N*.2){if(car.lap<0||car.half){car.lap++;car.half=false;if(car.lap>0&&car.lap<PIST_LAPS){msg=`LAP ${car.lap+1}/${PIST_LAPS}`;msgT=40;beep(880,.08,'triangle')}}}
+  else if(car.g<PIST_N*.2&&ng>PIST_N*.8&&car.lap>=0){car.lap--;car.half=true}
+  car.g=ng;
+  /* rivals follow the racing line, slow down in corners, change lane to pass */
+  for(const a of ais){if(a.done)continue;const c=T.curv[((Math.floor(a.s)+6)%PIST_N+PIST_N)%PIST_N],want=a.skill*(1-Math.min(.22,c*.6));
+   a.sp+=(want-a.sp)*.05;a.s+=a.sp/T.seg;a.l+=(a.tl-a.l)*.06;
+   const ahead=ais.some(b=>b!==a&&b.s>a.s&&b.s-a.s<5&&Math.abs(b.l-a.l)<2.5)||(prog()-a.s>0&&prog()-a.s<5);if(ahead&&Math.random()<.05)a.tl=-a.tl;
+   if(a.s>=PIST_N*(PIST_LAPS+1))a.done=1}
+  const pos2=(a)=>{const[x,y]=posAt(a.s),tn=T.tan[((Math.floor(a.s))%PIST_N+PIST_N)%PIST_N];return[x-tn[1]*a.l,y+tn[0]*a.l,tn]};
+  for(const a of ais){const[x,y]=pos2(a),dx=car.x-x,dy=car.y-y,d=Math.hypot(dx,dy);if(d<4&&d>0){car.x+=dx/d*(4-d);car.y+=dy/d*(4-d);if(!car.hit){car.v*=.75;a.sp*=.9;a.tl=-Math.sign(dx*(-T.tan[(Math.floor(a.s)%PIST_N+PIST_N)%PIST_N][1])+dy*T.tan[(Math.floor(a.s)%PIST_N+PIST_N)%PIST_N][0])*2.6||a.tl;car.hit=12;beep(160,.05,'square')}}}if(car.hit)car.hit--;
+  if(hart){const[x,y]=posAt(hart.s),tn=T.tan[hart.s];if(Math.hypot(car.x-(x-tn[1]*hart.l),car.y-(y+tn[0]*hart.l))<4){lives=Math.min(MAXL,lives+1);hart=null;beep(1300,.15,'triangle')}}
+  const P=prog();pos=1+ais.filter(a=>a.done||a.s>P).length;
+  if(car.lap>=PIST_LAPS||ais.every(a=>a.done)){if(car.lap<PIST_LAPS)pos=4;fin=1;const pts=[400,250,120,0][pos-1]*(1+race*.25)|0;score+=pts+(pos<4?Math.max(0,300-(car.time/3|0)):0);if(pos===1)wins++;
+   msg=pos===1?'1ST PLACE!':pos===4?'LAST...':pos===2?'2ND PLACE':'3RD PLACE';msgT=75;beep(pos<4?1200:150,.3,pos<4?'triangle':'sawtooth')}};
+ const aiXY=a=>{const[x,y]=posAt(a.s),i=((Math.floor(a.s))%PIST_N+PIST_N)%PIST_N,tn=T.tan[i];return{x:x-tn[1]*a.l,y:y+tn[0]*a.l,a:Math.atan2(tn[0],-tn[1])}};
+ const hudF=()=>{ink();hud(String(score),hearts(lives));const lp=Math.min(PIST_LAPS,Math.max(1,car.lap+1));
+  text(`P${pos} ${lp}/${PIST_LAPS}`,(W-tw(`P${pos} ${lp}/${PIST_LAPS}`))>>1,0);
+  if(msgT)ctext(msg,56);else if(cd)ctext(String(Math.ceil(cd/30)),56)
+  if(t<150&&cd)ctext(TOUCH?'HOLD L/R SIDE':'ARROWS: STEER',100)};
+ o.draw=()=>{ink('arka');for(let y=9;y<H;y++)for(let x=0;x<W;x++){const m=T.mask[y*W+x];if(m===2||(m===0&&!((x+y*3)%5)&&T.dist[y*W+x]>PIST_HW+1.5))px(x,y)}
+  ink('fg');const p0=T.pts[0],tn=T.tan[0];for(let k=-PIST_HW+1;k<=PIST_HW-1;k++)for(let j=0;j<2;j++){const x=Math.round(p0[0]-tn[1]*k+tn[0]*j),y=Math.round(p0[1]+tn[0]*k+tn[1]*j);if((Math.round(k)+j)&1)px(x,y)}
+  if(hart){ink('dusman');const[x,y]=posAt(hart.s),q=T.tan[hart.s];spr(HRT,Math.round(x-q[1]*hart.l-2),Math.round(y+q[0]*hart.l-2))}
+  ink('dusman');for(const a of ais){const c=aiXY(a);spr(carDir(c.a),Math.round(c.x-4),Math.round(c.y-4))}
+  ink('oyuncu');if(!dead||(dead>>2)&1)spr2(carDir(car.a),Math.round(car.x-4),Math.round(car.y-4));hudF()};
+ o.scene=()=>{const ob=[];if(hart){const[x,y]=posAt(hart.s),q=T.tan[hart.s];ob.push({x:x-q[1]*hart.l-2,y:y+q[0]*hart.l-2,s:HRT,r:3,sh:1})}
+  for(const a of ais){const c=aiXY(a);ob.push({x:c.x-4,y:c.y-4,s:carDir(c.a),r:3,c:a.c,sh:1})}
+  if(!dead||(dead>>2)&1)ob.push({x:car.x-4,y:car.y-4,s:carDir(car.a),r:2,sh:1});return{bg:'circuit',t,trk:T,objs:ob,hud:hudF}};
+ o.bgs=()=>({t,trk:T});
+ o.focus=()=>({x:car.x,y:car.y});
+ o.dbg=()=>({car,ais,pos,race,lives,T});
+ o.dbgRace=n=>{race=n;start()};
+ return o}
+BG32.circuit=(sc,E)=>{const T=sc.trk;if(!T)return;const grass=mix2('#3c7a3a',E[7],.25);hx.fillStyle=grass;hx.fillRect(0,0,HW,HH);
+ hx.fillStyle=mix2(grass,'#000000',.12);for(let i=0;i<90;i++)hx.fillRect((i*67)%HW,(i*113)%HH+9*Z,3,3);
+ const path=()=>{hx.beginPath();T.pts.forEach((p,i)=>i?hx.lineTo(p[0]*Z,p[1]*Z):hx.moveTo(p[0]*Z,p[1]*Z));hx.closePath()};
+ hx.lineJoin='round';hx.lineCap='round';path();hx.strokeStyle='#f2f2ee';hx.lineWidth=(PIST_HW*2+.9)*Z;hx.stroke();
+ path();hx.strokeStyle=mix2('#4a5566',E[5],.15);hx.lineWidth=(PIST_HW*2-.7)*Z;hx.stroke();
+ hx.setLineDash([Z*1.4,Z*1.4]);path();hx.strokeStyle='rgba(255,255,255,.35)';hx.lineWidth=Math.max(1,Z*.25);hx.stroke();hx.setLineDash([]);
+ const p0=T.pts[0],tn=T.tan[0],nx=-tn[1],ny=tn[0],sq=Z*1.1;for(let k=-4;k<4;k++)for(let j=0;j<2;j++){hx.fillStyle=(k+j)&1?'#111':'#fff';
+  const cx=(p0[0]+nx*(k+.5)*1.1+tn[0]*j*1.1)*Z,cy=(p0[1]+ny*(k+.5)*1.1+tn[1]*j*1.1)*Z;hx.fillRect(cx-sq/2,cy-sq/2,sq,sq)}
+ hx.fillStyle=mix2('#1a1424',E[1],.2);hx.fillRect(0,0,HW,9*Z)};
+
 const GAMES={
  yilan:{xpm:2,d3:'flat',n:'Snake',p:0,m:'swipe',d:'Swipe to steer. Eat the food. Do not hit the walls or yourself!',dk:'Arrow keys steer. Eat the food. Do not hit the walls or yourself!',b32:'lawn',make:yilan},
  yaris:{d3:'flat',n:'Racer',p:0,m:'swipe',d:'Tap left or right to change lanes. Avoid the cars!',dk:'Left/right arrows change lanes. Avoid the cars!',make:yaris},
@@ -1414,6 +1511,7 @@ const GAMES={
  slalom:{n:'Slalom',p:0,m:'drag',era:'lp',d:'Drag to steer. Ski between the flags for bonus points, dodge the pines!',dk:'Arrows steer. Ski between the flags for bonus points, dodge the pines!',h:['Drag: steer','Arrows: steer · Esc: pause'],b32:'snow',make:slalom},
  bomba:{xpm:0.35,n:'Crate Blast',p:0,m:'swipe',era:'vox',d:'Swipe to walk, tap to drop a bomb. Blast every bug to clear the level!',dk:'Arrows walk, Space drops a bomb. Blast every bug to clear the level!',h:['Swipe: walk · Tap: bomb','Arrows: walk · Space: bomb'],b32:'blast',make:bomba},
  hopper:{xpm:10,n:'Hopper',p:0,m:'swipe',era:'d25',d:'Swipe up to hop, left or right to dodge. Ride the logs, avoid the cars!',dk:'Arrow keys hop. Ride the logs, avoid the cars!',h:['Swipe: hop · Tap: hop forward','Arrows: hop · Esc: pause'],b32:'lawn',make:hopper},
+ pist:{n:'Circuit',p:0,m:'sides',era:'b32',d:'Hold the left or right side of the screen to steer. Three laps, three rivals: finish on the podium!',dk:'Left/right arrows steer. Three laps, three rivals: finish on the podium!',h:['Hold left/right side: steer','Left/right: steer · Esc: pause'],make:pist},
  catisma:{xpm:1.2,n:'Shootout',p:160,m:'stick',d:'Left half: drag to walk. Right half: hold to fire. Aim is automatic, grab the hearts!',dk:'Arrows: walk. Space: fire. Aim is automatic, grab the hearts!',b32:'arena',make:catisma}
 };
 
@@ -1438,11 +1536,14 @@ function loop(now){acc+=Math.min(120,now-last);last=now;while(acc>=1000/30){acc-
 const ro=new ResizeObserver(resize);ro.observe(stage);
 S.un=S.un.filter(k=>GAMES[k]);if(!S.un.length)S.un=['yilan'];if(!LCDS[S.lc])S.lc='yesil';if(!BALLS[S.ball])S.ball='klasik';if(!Array.isArray(S.towers))S.towers=['klasik'];if(!TOWERS[S.tower])S.tower='klasik';if(!CARS[S.car])S.car='klasik';
 for(const[k,d]of[['balls','klasik'],['cars','klasik'],['lcds','yesil'],['snakes','klasik'],['ships','klasik'],['birds','klasik'],['heroes','klasik'],['tones','klasik']])if(!Array.isArray(S[k]))S[k]=[d];if(!TONES[S.tone])S.tone='klasik';save();
-if(S.rv!==2){const OLD=[150,350,600,900,1250,1650,2100,2550,3000,3700,4500,5400,6500,7700,9000,10500,12500,15000,20000,40000];if(S.rd){const cx=OLD[S.rd-1];S.rd=ROAD.filter(s=>s.xp<=cx).length}S.rv=2}
+/* road v2 (only for saves from before road versions): map the old 20-step road onto the new one */
+if(!S.rv||S.rv<2){const OLD=[150,350,600,900,1250,1650,2100,2550,3000,3700,4500,5400,6500,7700,9000,10500,12500,15000,20000,40000];if(S.rd){const cx=OLD[S.rd-1];S.rd=ROAD.filter(s=>s.xp<=cx).length}S.rv=2}
 /* road v3: Crate Blast + gold were inserted after the voxel era step */
 if(S.rv===2){if((S.rd||0)>22)S.rd=22;S.rv=3}
 /* road v4: Slalom + gold after the low-poly step */
 if(S.rv===3){if((S.rd||0)>25)S.rd=25;S.rv=4}
+/* road v5: Circuit after the 32-bit step */
+if(S.rv===4){const k=ROAD.findIndex(s=>s.v==='pist');if((S.rd||0)>k)S.rd=k;S.rv=5}
 S.un=S.un.filter(k=>GAMES[k]);for(let i=0;i<(S.rd||0);i++){const s=ROAD[i];if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v)}
 if(S.rd==null){S.rd=0;while(S.rd<ROAD.length&&S.xp>=ROAD[S.rd].xp){const s=ROAD[S.rd];if(s.k==='g'&&!S.un.includes(s.v))S.un.push(s.v);S.rd++}}
 if(DEV){S.un=Object.keys(GAMES);S.lcds=Object.keys(LCDS);for(const k of SKINSETS)S[k.own]=Object.keys(k.SET);S.tones=Object.keys(TONES);S.gold=Math.max(S.gold,99999);save()}

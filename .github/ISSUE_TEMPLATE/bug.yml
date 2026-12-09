@@ -6,7 +6,7 @@ body:
     id: game
     attributes:
       label: Where?
-      options: [Menus / Journey, Snake, Racer, Bounce, Brick Break, Tower, Flap, Space War, Shootout, Runner, Hopper, Crate Blast, Slalom, Puck Duel]
+      options: [Menus / Journey, Snake, Racer, Bounce, Brick Break, Tower, Flap, Space War, Shootout, Runner, Hopper, Crate Blast, Slalom, Puck Duel, Circuit]
     validations:
       required: true
   - type: dropdown

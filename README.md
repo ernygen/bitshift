@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>A pocket arcade that starts on a green phone LCD and grows up while you play.</b><br>
-  13 one-thumb mini-games · 8 graphics eras · a story mode with Bit · one HTML file
+  14 one-thumb mini-games · 8 graphics eras · a story mode with Bit · one HTML file
 </p>
 
 <p align="center">
@@ -84,11 +84,12 @@ A full run from LCD to HD takes roughly five hours of play. If a device has no W
 <td align="center"><img src="docs/media/games/bomba.png" width="160" alt="Crate Blast in voxel"><br><b>Crate Blast</b><br><sub>swipe · Voxel era</sub></td>
 <td align="center"><img src="docs/media/games/slalom.png" width="160" alt="Slalom in low-poly"><br><b>Slalom</b><br><sub>drag · Low-poly era</sub></td>
 <td align="center"><img src="docs/media/games/puck.png" width="160" alt="Puck Duel in HD"><br><b>Puck Duel</b><br><sub>drag · HD era</sub></td>
-<td></td><td></td>
+<td align="center"><img src="docs/media/games/pist.png" width="160" alt="Circuit in 32-bit: a top-down race track with four cars"><br><b>Circuit</b><br><sub>hold left/right · 32-bit era</sub></td>
+<td></td>
 </tr>
 </table>
 
-Each era past 32-bit brings its own game, built for what that era can do. The shop sells skins with the gold you earn (one fifth of your XP), for example LCD palettes, balls, cars, snakes and an Apartment tower whose floors hang from a crane.
+From 32-bit on, each era brings its own game, built for what that era can do. Circuit is a top-down race: three laps against three rivals, hold the left or right side of the screen to steer, finish on the podium to reach the next track. The shop sells skins with the gold you earn (one fifth of your XP), for example LCD palettes, balls, cars, snakes and an Apartment tower whose floors hang from a crane.
 
 ## Play
 

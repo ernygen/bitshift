@@ -5,11 +5,16 @@ All notable changes to BitShift. The format follows [Keep a Changelog](https://k
 ## [Unreleased]
 
 ### Added
+- **Circuit** (32-bit era): a top-down race on three tracks, three laps against three rival cars. Hold the left or right half of the screen to steer; finishing last costs a heart. New badge *Podium*.
+- `sides` touch mode: hold the left or right half of the screen.
 - README with a banner, an eras strip, game screenshots, a demo GIF and a 20 s trailer (`docs/media/`).
 - `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md` and an MIT `LICENSE`.
 - Link-preview tags (`og:*`) in `index.html` and a social image, ready for GitHub Pages.
 - Issue templates for bugs and ideas.
 - `tools/check_repo.py` (repo hygiene) and `tools/smoke.js` (headless boot of every game in every era), run on each push by GitHub Actions.
+
+### Fixed
+- Journey road progress was reset on every launch since the Voxel-era update (a save-migration check ran again on each launch). Progress now stays; players who were affected get the skipped chests again.
 
 ## [1.0.0] - 2026-12-05
 
